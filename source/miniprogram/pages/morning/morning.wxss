@@ -1,0 +1,155 @@
+/* 晨报 B 报纸头版体：报头 + 头版大标题 + 三栏分版，克制无光效 */
+.head { padding: 24rpx 8rpx 8rpx; }
+.head-top { display: flex; justify-content: space-between; align-items: center; }
+.head-date { font-size: 24rpx; }
+
+/* 报头（报名 + 境界徽标，右侧天气角标） */
+.masthead { display: flex; align-items: baseline; gap: 12rpx; }
+.mast-name { font-size: 32rpx; font-weight: 700; color: var(--text); letter-spacing: 2rpx; }
+.realm-chip {
+  font-size: 22rpx; color: var(--gold);
+  border: 1rpx solid var(--gold-line); border-radius: 12rpx; padding: 4rpx 14rpx;
+}
+
+/* 天气角标（克制：小字弱色，点击换城市） */
+.weather-badge { display: flex; align-items: baseline; gap: 8rpx; }
+.wb-temp { font-size: 28rpx; color: var(--gold); font-weight: 500; }
+.wb-text { font-size: 22rpx; color: var(--text2); }
+
+/* 头版 */
+.front { padding-top: 24rpx; }
+.hl { font-size: 40rpx; font-weight: 700; color: var(--text); line-height: 1.4; margin-top: 12rpx; }
+.hl-sub { font-size: 22rpx; margin-top: 10rpx; line-height: 1.5; }
+
+/* 三栏分版：栏头蓝字细线，大字行 + 弱色小字 */
+.np-cols { display: flex; gap: 18rpx; margin-top: 24rpx; }
+.np-col { flex: 1; min-width: 0; border-top: 2rpx solid var(--line-hi); padding-top: 12rpx; }
+.np-h { font-size: 22rpx; font-weight: 600; color: var(--accent); margin-bottom: 10rpx; }
+.np-i { font-size: 24rpx; color: var(--text); line-height: 1.5; }
+.np-s { font-size: 20rpx; line-height: 1.5; margin-top: 4rpx; }
+.np-i + .np-i { margin-top: 10rpx; }
+
+.sec-title { font-size: 28rpx; color: var(--text); }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20rpx; }
+.sec-head .sec-title { margin-bottom: 0; }
+
+.todo-row { display: flex; align-items: center; gap: 20rpx; padding: 16rpx 0; }
+.todo-dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.todo-mid { flex: 1; min-width: 0; }
+.todo-text { font-size: 28rpx; color: var(--text); }
+.todo-meta { font-size: 22rpx; margin-top: 4rpx; }
+.todo-tag { font-size: 22rpx; flex-shrink: 0; }
+.todo-count { font-size: 24rpx; }
+.empty { font-size: 26rpx; padding: 8rpx 0; }
+.more { font-size: 24rpx; margin-top: 8rpx; }
+
+.acc-row { display: flex; gap: 48rpx; }
+.acc-cell { display: flex; flex-direction: column; gap: 6rpx; font-size: 24rpx; }
+.acc-num { font-size: 32rpx; font-weight: 500; }
+.green { color: var(--green); }
+.red { color: var(--red); }
+
+.bar.big { height: 14rpx; margin-top: 20rpx; }
+.bar { background: var(--panel-2); border-radius: 8rpx; overflow: hidden; }
+.bar-inner { height: 100%; background: var(--accent); border-radius: 8rpx; }
+.bar-inner.over { background: var(--red); }
+
+/* ---------- 推送设置 ---------- */
+.push-row { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 8rpx 0; }
+.push-main { flex: 1; min-width: 0; }
+.push-title { font-size: 28rpx; color: var(--text); font-weight: 500; }
+.push-sub { font-size: 22rpx; margin-top: 4rpx; line-height: 1.5; }
+.push-opts { margin-top: 16rpx; border-top: 1rpx solid var(--line); padding-top: 16rpx; }
+.push-opts-title { font-size: 22rpx; margin-bottom: 8rpx; }
+.push-opt {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14rpx 0;
+}
+.push-opt-name { font-size: 26rpx; color: var(--text); }
+
+/* D1：推送时间行 */
+.push-time-v { font-size: 28rpx; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* ---------- 更换城市弹层（省→市/区县级联 + 手动输入，克制无光效） ---------- */
+.city-mask {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(20, 24, 38, 0.4); z-index: 60;
+}
+.city-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  background: var(--panel); border-radius: 24rpx 24rpx 0 0;
+  padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+}
+.cs-title { font-size: 30rpx; font-weight: 600; color: var(--text); margin-bottom: 22rpx; }
+.cs-picker-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22rpx 20rpx; background: var(--panel-2); border-radius: 14rpx;
+}
+.cs-picked { font-size: 28rpx; color: var(--text); }
+.cs-hint { font-size: 22rpx; }
+.cs-loading { padding: 22rpx 0; font-size: 24rpx; }
+.cs-input {
+  margin-top: 20rpx; background: var(--panel-2); border-radius: 14rpx;
+  padding: 18rpx 20rpx; font-size: 28rpx; color: var(--text);
+}
+.cs-btns { display: flex; gap: 20rpx; margin-top: 30rpx; }
+.cs-btn {
+  flex: 1; text-align: center; padding: 18rpx 0; border-radius: 14rpx;
+  font-size: 28rpx; background: var(--panel-2); color: var(--text2);
+}
+.cs-btn.primary { background: var(--accent); color: #ffffff; }
+
+/* W11e-P1：续订提示条（浅色克制风，与页面一致） */
+.renew-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18rpx; padding: 18rpx 22rpx;
+  background: var(--panel-2); border: 1rpx solid var(--line, rgba(59,124,246,0.18));
+  border-radius: 14rpx;
+}
+.renew-text { font-size: 24rpx; color: var(--text2); }
+.renew-btn { font-size: 24rpx; color: var(--accent); font-weight: 600; }
+
+/* 今日日程（W12） */
+.sched-row { display: flex; align-items: baseline; gap: 18rpx; padding: 14rpx 4rpx; border-bottom: 1rpx solid var(--panel-2); }
+.sched-row:last-child { border-bottom: none; }
+.sr-time { font-size: 24rpx; color: var(--text2); font-weight: 600; width: 96rpx; flex-shrink: 0; }
+.sr-text { font-size: 26rpx; color: var(--text); flex: 1; }
+
+/* W19-R5：sync 失败可见化（推送数据未同步警示） */
+.sync-fail {
+  margin-bottom: 16rpx; padding: 14rpx 20rpx;
+  background: var(--panel-2); border: 1rpx solid rgba(226,107,75,0.35);
+  border-radius: 12rpx;
+  font-size: 22rpx; color: #B4632F; line-height: 1.5;
+}
+
+/* W19-R5：每日回访小提示（一次性订阅需每天续票的教育文案，轻量不碍观感） */
+.push-tip { margin-top: 4rpx; font-size: 21rpx; color: var(--text3, #9aa0ab); line-height: 1.5; }
+
+/* W19-R5：分享四选面板（浅色风，与城市弹层同构） */
+.share-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 90; }
+.share-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 91;
+  background: var(--bg, var(--panel)); border-radius: 28rpx 28rpx 0 0;
+  padding: 28rpx 32rpx calc(28rpx + env(safe-area-inset-bottom));
+}
+.share-title { font-size: 24rpx; text-align: center; margin-bottom: 18rpx; }
+.share-opt {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4rpx;
+  width: 100%; text-align: left; box-sizing: border-box;
+  padding: 22rpx 24rpx; margin-bottom: 14rpx;
+  background: var(--panel-2); border-radius: 14rpx; border: none; line-height: 1.4;
+}
+.share-opt::after { border: none; }
+.share-opt-name { font-size: 28rpx; color: var(--text1, #222); font-weight: 600; }
+.share-opt-sub { font-size: 22rpx; }
+.share-opt-dim { opacity: 0.5; }
+.share-cancel { text-align: center; font-size: 28rpx; color: var(--text2, #666); padding: 16rpx 0 4rpx; }
+.share-btn {
+  font-size: 24rpx; color: var(--accent); font-weight: 600;
+  padding: 8rpx 20rpx; margin-right: 12rpx; flex-shrink: 0;
+  background: var(--panel-2); border-radius: 999rpx;
+}
+
+/* W19-R5-b②：晨报长图画布（移出视口隐藏，生成时仅取 node） */
+.share-canvas { position: fixed; left: 0; top: 0; opacity: 0; pointer-events: none; z-index: -1; width: 600px; height: 920px; }   /* W19-R8R9 复审 P1：留在视口内不可见——移出视口部分真机 canvasToTempFilePath 拿空白图 */

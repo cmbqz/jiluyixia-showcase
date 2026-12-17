@@ -1,0 +1,314 @@
+/* 任务页样式（系统面板暗色风） */
+.sec-title { font-size: 28rpx; font-weight: 500; color: var(--text); margin-bottom: 16rpx; }
+.sec-title .cnt { font-size: 22rpx; font-weight: 400; margin-left: 12rpx; }
+.empty { text-align: center; padding: 24rpx 0; font-size: 24rpx; }
+
+/* 今日修行进度 */
+.prog { height: 10rpx; background: var(--panel-2); border-radius: 5rpx; overflow: hidden; }
+.prog-inner { height: 100%; border-radius: 5rpx; background: linear-gradient(90deg, var(--accent-deep), var(--accent)); }
+.prog-sub { font-size: 20rpx; margin-top: 10rpx; }
+.done-divider { text-align: center; font-size: 20rpx; letter-spacing: 2rpx; padding: 18rpx 0 4rpx; }
+
+/* 任务行 */
+.task-row { display: flex; align-items: center; gap: 18rpx; padding: 14rpx 0; border-bottom: 1rpx solid var(--panel-2); }
+.task-row.row-done { opacity: 0.55; }
+.check {
+  flex-shrink: 0; width: 44rpx; height: 44rpx; border-radius: 50%;
+  border: 2rpx solid var(--line-hi); color: var(--bg); background: var(--bg);
+  display: flex; align-items: center; justify-content: center; font-size: 26rpx;
+}
+.check.done { background: var(--green); border-color: var(--green); }
+.task-main { flex: 1; min-width: 0; }
+.task-text { font-size: 27rpx; color: var(--text2); }
+.task-text.strike { text-decoration: line-through; color: var(--muted); }
+.task-sub { font-size: 20rpx; margin-top: 2rpx; }
+/* 1.2.0：已逾期的到期日标红（与支出同色，主题内一致） */
+.task-sub.overdue { color: var(--red); }
+/* 2026-11-01 用户 A4：逾期小标号。挂在名字后面、inline 不占整行，
+   让「这条已经过了日子」一眼可见，不用去读下面的日期再自己换算。
+   用与支出一致的红色（主题内同一个 --red），淡底 + 描边做成标签感，
+   不用纯实心：任务是列表主体，实心红块太抢眼会盖住名字本身。 */
+.od-badge {
+  display: inline-block;
+  margin-left: 10rpx;
+  padding: 2rpx 10rpx;
+  font-size: 18rpx;
+  line-height: 1.5;
+  color: var(--red);
+  background: var(--red-bg);
+  border: 1rpx solid var(--red-line);
+  border-radius: 8rpx;
+  vertical-align: 2rpx;
+}
+/* 标题上的逾期条数：与行内标号同款，稍微拉开和「全部待办 · N」的距离 */
+.od-badge.sec-od { margin-left: 12rpx; vertical-align: 3rpx; }
+.chip {
+  flex-shrink: 0; font-size: 20rpx; color: var(--green); background: var(--green-bg);
+  border-radius: 10rpx; padding: 6rpx 18rpx;
+}
+.chip.done-chip { color: var(--muted); background: transparent; border: 1rpx solid var(--line); }
+
+/* 快记 */
+.quick-row { display: flex; gap: 16rpx; }
+.quick-input {
+  flex: 1; background: var(--bg); border: 1rpx solid var(--line-hi);
+  border-radius: 14rpx; padding: 14rpx 22rpx; font-size: 26rpx; color: var(--text2);
+}
+/* W-bugfix(用户10-19)：收录改原生 button——重置 button 默认样式保持原观感 + 按压反馈 */
+/* 收录 / 添加（2026-10-25 用户：还是太大 → 收到屏宽 1/4）
+   上次误把 120rpx 调到 250rpx，方向反了。
+   这次用 flex-basis 显式定宽：只写 width 时，原生 <button> 在 flex 容器里
+   可能按内容撑开，宽度就不生效；flex: 0 0 180rpx 把基准尺寸钉死，max-width 再兜一层。 */
+.quick-btn {
+  flex: 0 0 180rpx; width: 180rpx; max-width: 45%;
+  box-sizing: border-box; white-space: nowrap;
+  border-radius: 14rpx; background: var(--line-hi);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 25rpx; font-weight: 500; color: var(--text);
+  padding: 0; margin: 0; line-height: normal; border: none;
+}
+.quick-btn::after { border: none; }
+.quick-btn-hover { opacity: 0.7; }
+.ph { color: var(--muted); }
+.tip { font-size: 20rpx; margin-top: 12rpx; }
+.link-row { font-size: 24rpx; margin-top: 16rpx; color: var(--accent); }
+
+/* 表单 */
+.form { margin-top: 16rpx; border-top: 1rpx dashed var(--line-hi); padding-top: 16rpx; }
+.form-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16rpx; }
+.form-input {
+  width: 320rpx; background: var(--bg); border: 1rpx solid var(--line-hi);
+  border-radius: 12rpx; padding: 12rpx 20rpx; color: var(--text2); font-size: 26rpx; text-align: right;
+}
+.form-input.sm { width: 140rpx; }
+.form-input.time { color: var(--text2); }
+.rule-row { display: flex; gap: 12rpx; margin-bottom: 16rpx; }
+.rule {
+  flex: 1; text-align: center; padding: 10rpx 0; border-radius: 10rpx;
+  font-size: 22rpx; color: var(--muted); background: var(--bg); border: 1rpx solid var(--line-hi);
+}
+.rule.on { color: var(--text); background: var(--line-hi); border-color: var(--accent); }
+/* 编辑弹层的规则行有 6 项（多一个「每月」），gap 与字号各收一点，
+   避免「隔N小时」被挤成两行——只作用于这一行，不影响模板编辑里的 5 项。 */
+.rule-row.six { gap: 8rpx; }
+.rule-row.six .rule { font-size: 21rpx; padding: 10rpx 0; }
+.week-row { display: flex; gap: 12rpx; margin-bottom: 16rpx; }
+.wchip {
+  flex: 1; text-align: center; padding: 10rpx 0; border-radius: 50%;
+  font-size: 24rpx; color: var(--muted); background: var(--bg); border: 1rpx solid var(--line-hi);
+}
+.wchip.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.btn-main {
+  text-align: center; padding: 14rpx 0; border-radius: 14rpx;
+  background: var(--line-hi); color: var(--text); font-size: 26rpx; font-weight: 500;
+}
+.btn-ghost {
+  flex: 1; text-align: center; padding: 14rpx 0; border-radius: 14rpx;
+  background: var(--bg); border: 1rpx solid var(--line-hi); color: var(--muted); font-size: 26rpx;
+}
+
+/* 模板 */
+.tpl-row {
+  display: flex; align-items: center; gap: 20rpx;
+  padding: 16rpx 0; border-bottom: 1rpx solid var(--panel-2);
+}
+.tpl-icon { font-size: 40rpx; }
+.tpl-main { flex: 1; min-width: 0; }
+.tpl-name { font-size: 27rpx; color: var(--text2); }
+.tpl-desc { font-size: 20rpx; margin-top: 2rpx; }
+
+/* 我的日程入口卡（日程方案第一批） */
+.sched-card { cursor: pointer; }
+.sched-hint { font-size: 22rpx; margin-top: 8rpx; }
+.tpl-arrow { font-size: 36rpx; }
+
+/* 周视图 */
+.week-strip { display: flex; gap: 10rpx; margin-bottom: 16rpx; }
+.wday {
+  flex: 1; text-align: center; padding: 10rpx 0; border-radius: 12rpx;
+  background: var(--bg); border: 1rpx solid var(--line-hi);
+}
+.wday.on { background: var(--line-hi); border-color: var(--accent); }
+.wday.today .wday-ch { color: var(--gold); }
+.wday-ch { font-size: 24rpx; color: var(--text2); }
+.wday-date { font-size: 18rpx; color: var(--muted); margin-top: 2rpx; }
+
+/* 弹层 */
+.mask {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  background: var(--scrim); z-index: 20;
+  display: flex; align-items: flex-end;
+}
+.sheet {
+  width: 100%; box-sizing: border-box; padding: 36rpx 32rpx 48rpx;
+  /* 2026-10-30 iPhone 适配：底部操作区（删除/取消/保存）原来贴着屏幕底边，
+   * iPhone X 以上会被 Home Indicator 压住。两行写法保证旧基础库仍用 48rpx。 */
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+  background: var(--panel); border-radius: 28rpx 28rpx 0 0;
+  border-top: 1rpx solid var(--line-hi);
+}
+.sheet-title { font-size: 32rpx; font-weight: 500; color: var(--text); margin-bottom: 8rpx; }
+.sheet-desc { font-size: 22rpx; margin-bottom: 16rpx; }
+.sheet-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14rpx 0; border-bottom: 1rpx solid var(--panel-2);
+  font-size: 26rpx; color: var(--text2);
+}
+.sheet-actions { display: flex; gap: 16rpx; margin-top: 24rpx; }
+.sheet-input {
+  flex: 1; background: var(--bg); border: 1rpx solid var(--line-hi);
+  border-radius: 10rpx; padding: 10rpx 18rpx; color: var(--text2); font-size: 26rpx;
+}
+.sheet-sub { flex-shrink: 0; font-size: 20rpx; margin-left: 12rpx; }
+.btn-danger {
+  flex: 1; text-align: center; padding: 14rpx 0; border-radius: 14rpx;
+  background: var(--red-bg); border: 1rpx solid var(--red-line); color: var(--red); font-size: 26rpx;
+}
+
+/* 模板逐条编辑（S4.3） */
+.rule-row.sm .rule { padding: 8rpx 0; font-size: 20rpx; }
+.tpl-edit-item {
+  padding: 18rpx 0; border-bottom: 1rpx solid var(--panel-2);
+}
+.tei-head { display: flex; align-items: center; gap: 14rpx; }
+.tei-no { flex-shrink: 0; width: 32rpx; font-size: 24rpx; }
+.tei-del {
+  flex-shrink: 0; width: 56rpx; height: 56rpx; line-height: 52rpx; text-align: center;
+  border-radius: 10rpx; font-size: 22rpx;
+  color: var(--red); background: var(--red-bg); border: 1rpx solid var(--red-line);
+}
+.tei-time { display: flex; align-items: center; gap: 14rpx; margin-top: 12rpx; }
+.time-pill {
+  padding: 8rpx 22rpx; border-radius: 10rpx; font-size: 24rpx; color: var(--text2);
+  background: var(--bg); border: 1rpx solid var(--line-hi);
+}
+.time-pill.dim { color: var(--muted); }
+.form-input.dim { color: var(--muted); }
+.tpl-add { text-align: center; padding: 18rpx 0 0; font-size: 26rpx; color: var(--accent); }
+
+/* 模板轻列表（列表只展示，点行进单条编辑表单） */
+.tpl-row-item {
+  display: flex; align-items: center; gap: 14rpx;
+  padding: 18rpx 0; border-bottom: 1rpx solid var(--panel-2);
+}
+.tri-no { flex-shrink: 0; width: 32rpx; font-size: 24rpx; }
+.tri-main { flex: 1; min-width: 0; }
+.tri-name { font-size: 27rpx; color: var(--text); }
+.tri-sub { font-size: 21rpx; margin-top: 4rpx; }
+.tri-pen { flex-shrink: 0; font-size: 26rpx; opacity: .55; }
+.tri-empty { text-align: center; padding: 24rpx 0; font-size: 24rpx; }
+.btn-ghost.danger { color: var(--red); background: var(--red-bg); border-color: var(--red-line); }
+
+/* 学期制设置（学生课表） */
+.term-panel {
+  padding: 16rpx 20rpx; margin-bottom: 8rpx; border-radius: 14rpx;
+  background: var(--bg); border: 1rpx solid var(--line-hi);
+}
+.term-row { display: flex; align-items: center; gap: 12rpx; flex-wrap: wrap; }
+.term-label { flex-shrink: 0; font-size: 24rpx; }
+.term-hint { font-size: 20rpx; margin-top: 10rpx; }
+.form-hint { padding-left: 96rpx; margin-top: -4rpx; }
+.tpl-scan {
+  margin: 16rpx 0 4rpx; padding: 18rpx 0; text-align: center;
+  font-size: 26rpx; color: var(--accent);
+  border: 1rpx dashed var(--line-hi); border-radius: 12rpx;
+}
+/* W8：拍照引导 + 粘贴课表通道 */
+.tpl-scan-hint { font-size: 21rpx; text-align: center; margin: 4rpx 0 8rpx; line-height: 1.5; }
+.kcb-paste { margin: 8rpx 0 12rpx; }
+.kcb-paste-ta {
+  width: 100%; box-sizing: border-box; min-height: 160rpx;
+  padding: 14rpx 18rpx; font-size: 24rpx; line-height: 1.6;
+  background: var(--panel-2); border: 1rpx solid var(--line); border-radius: 12rpx;
+}
+.kcb-paste-actions { display: flex; gap: 12rpx; margin-top: 12rpx; }
+/* 1.1.2：按钮从 3 个变 4 个（加了「✨ 提示词」），字号收到 24rpx 才不挤；
+   分到的宽度约 153rpx，四字标签仍放得下 */
+.kcb-paste-btn { flex: 1; text-align: center; padding: 14rpx 0; border-radius: 12rpx; font-size: 24rpx; white-space: nowrap; }
+
+/* 日历入口卡 */
+.cal-link { margin: 4rpx 0 8rpx; font-size: 24rpx; color: var(--cyan); text-align: center; padding: 12rpx 0; border-bottom: 1rpx dashed var(--line); }
+
+/* 版本3：任务备注小字 */
+.task-note { font-size: 21rpx; color: var(--text2); margin-top: 4rpx; }
+
+/* A2：到点提醒开关 */
+.remind-toggle {
+  flex: 1; text-align: right; font-size: 24rpx; color: var(--text2);
+  border: 1rpx solid var(--line); border-radius: 999rpx;
+  padding: 8rpx 20rpx; display: inline-block;
+}
+.remind-toggle.on {
+  color: var(--accent); border-color: var(--line-hi);
+  background: var(--panel-2); font-weight: 600;
+}
+
+/* W19-R5-c：详细设置「时间 至 时间」行——form-input 固定 320rpx，两个 picker 并排溢出屏外（用户实测看不见结束框） */
+.form-row .form-input.time { width: 210rpx; flex-shrink: 0; }
+.form-row > text.muted { flex-shrink: 0; }
+
+/* ---------- 分段（2026-10-25 用户选 A） ---------- */
+/* 待办页原有 6 个区块，纵向堆叠必然要一直往下拉；分段后一屏只显示一段。 */
+.seg-bar {
+  display: flex; align-items: center;
+  background: var(--panel-2); border-radius: 16rpx;
+  padding: 6rpx; margin-bottom: 20rpx;
+}
+.seg-item {
+  flex: 1; text-align: center; font-size: 26rpx; color: var(--muted);
+  padding: 14rpx 0; border-radius: 12rpx;
+}
+.seg-item.on {
+  background: var(--panel); color: var(--accent); font-weight: 500;
+  box-shadow: 0 1rpx 6rpx rgba(30, 70, 140, 0.10);
+}
+
+/* ---------- 习惯段（内嵌） ---------- */
+.hb-row { display: flex; align-items: center; padding: 16rpx 0; }
+/* 今天不用打卡的习惯：圈淡化，别让人以为点不动是坏了 */
+.check.off { opacity: 0.35; }
+
+/* 习惯详细设置里的值文字（频率回显） */
+.hf-val { font-size: 26rpx; color: var(--cyan); }
+/* 习惯行右侧的进入箭头（本页独立定义，不引 setting-row 以免带入其他样式） */
+.set-arrow { flex-shrink: 0; font-size: 32rpx; color: var(--muted); margin-left: 12rpx; line-height: 1; }
+
+/* 刚收录的那条：高亮 3 秒（2026-10-25 版本D-②）
+   为什么需要：无日期待办只进「全部」，那个区默认折叠，用户以为没记上。 */
+.task-row.flash {
+  background: var(--cyan-bg);
+  box-shadow: inset 0 0 0 1rpx var(--cyan-line);
+  border-radius: 12rpx;
+  animation: flashIn 0.4s ease-out;
+}
+@keyframes flashIn {
+  from { background: var(--line-hi); }
+  to { background: var(--cyan-bg); }
+}
+
+/* 删除按钮（2026-10-25）：红色描边、不填充——破坏性操作不该和主按钮长得一样 */
+.btn-del {
+  margin-top: 20rpx; text-align: center; font-size: 26rpx;
+  color: var(--red); border: 1rpx solid var(--red-line);
+  border-radius: 16rpx; padding: 20rpx 0;
+}
+
+/* 个人词库的「清除」（2026-10-25）：学错了要能反悔 */
+.learn-clear { color: var(--accent-deep); margin-left: 16rpx; }
+
+/* 标题行右侧的细链接（习惯段「热力与统计」，2026-10-25） */
+.link-inline { font-size: 22rpx; color: var(--accent); margin-left: 12rpx; }
+
+/* ---------- C-08 左滑删除（2026-10-30 真机 V1.1） ----------
+   删除按钮压在行下面（z-index 更低），行本身用 transform 左移把它露出来。
+   行必须有实底，否则按钮会透出来——这里是清单底色 --panel。 */
+.swipe-cell { position: relative; overflow: hidden; }
+.swipe-del {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 140rpx;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--red); color: #fff; font-size: 26rpx;
+}
+.swipe-cell > .task-row {
+  position: relative; z-index: 1; background: var(--panel);
+  transition: transform .16s ease-out;
+}

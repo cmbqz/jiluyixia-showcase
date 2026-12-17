@@ -1,0 +1,100 @@
+.lead {
+  font-size: 24rpx; line-height: 1.7; color: var(--text2);
+  margin-bottom: 28rpx;
+}
+
+.btn-ghost { margin-top: 18rpx; }
+
+/* 导出步骤说明：默认收起，不占版面 */
+.help {
+  margin-top: 22rpx; padding: 20rpx 22rpx;
+  background: var(--bg); border-radius: 16rpx;
+  border: 1rpx solid var(--line);
+}
+.help-src {
+  font-size: 24rpx; color: var(--cyan); font-weight: 500;
+  margin: 14rpx 0 8rpx;
+}
+.help-src:first-child { margin-top: 0; }
+.help-step {
+  font-size: 22rpx; line-height: 1.7; color: var(--muted);
+  padding-left: 18rpx; position: relative;
+}
+.help-step::before {
+  content: "·"; position: absolute; left: 4rpx; color: var(--muted);
+}
+
+/* 识别结果：键值行 */
+.kv-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14rpx 0; border-bottom: 1rpx dashed var(--line);
+}
+.kv-row:last-child { border-bottom: none; }
+.kv-k { font-size: 26rpx; color: var(--muted); }
+.kv-v { font-size: 28rpx; color: var(--text); }
+.kv-v.out { color: var(--green); }
+.kv-v.in { color: var(--red); }
+
+/* 预览行 */
+.bill-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18rpx 0; border-bottom: 1rpx dashed var(--line);
+}
+.bill-row:last-of-type { border-bottom: none; }
+.bill-main { flex: 1; min-width: 0; }
+.bill-text {
+  font-size: 28rpx; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.bill-sub { font-size: 21rpx; color: var(--muted); margin-top: 6rpx; }
+.bill-amt { flex-shrink: 0; font-size: 30rpx; margin-left: 20rpx; }
+.bill-amt.out { color: var(--green); }
+.bill-amt.in { color: var(--red); }
+
+/* 账户选择 */
+.acc-wrap { display: flex; flex-wrap: wrap; }
+.acc {
+  font-size: 24rpx; color: var(--text2);
+  border: 1rpx solid var(--line-hi); border-radius: 30rpx;
+  padding: 10rpx 28rpx; margin: 0 16rpx 16rpx 0;
+}
+.acc.sel {
+  color: #fff; background: var(--cyan); border-color: var(--cyan);
+}
+
+/* 解析失败 / 推断说明 / 识别详情（2026-10-26 用户"2205 条全跳过"修正）
+ * 目的只有一个：任何一次失败都要能当场看见原因，而不是弹个 toast 就没了。 */
+.fail-panel { border: 1rpx solid #E8B4BC; background: var(--red-bg); }
+.fail-txt {
+  font-size: 26rpx; color: var(--red); line-height: 1.7;
+  padding: 4rpx 0 12rpx;
+}
+.file-name {
+  font-size: 21rpx; margin: -8rpx 0 14rpx;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.notice {
+  font-size: 23rpx; color: #A8752A; background: var(--gold-bg);
+  border-radius: 10rpx; padding: 12rpx 16rpx; margin-top: 12rpx; line-height: 1.6;
+}
+.diag-toggle { font-size: 22rpx; padding: 16rpx 0 6rpx; }
+.diag {
+  font-size: 21rpx; color: var(--text2); background: var(--line);
+  border-radius: 10rpx; padding: 14rpx 16rpx; margin-top: 8rpx;
+  line-height: 1.8; word-break: break-all;
+}
+
+/* 被跳过的原始行（2026-10-26）：一行一条，原因用色块顶在前面 */
+.skip-row {
+  display: flex; align-items: flex-start; gap: 10rpx;
+  padding: 10rpx 0; border-bottom: 1rpx solid var(--line);
+}
+.skip-row:last-child { border-bottom: none; }
+.skip-why {
+  flex: 0 0 auto; font-size: 20rpx; color: var(--red); background: var(--red-bg);
+  border-radius: 6rpx; padding: 2rpx 8rpx;
+}
+.skip-raw {
+  flex: 1; font-size: 21rpx; color: var(--text2); line-height: 1.6;
+  word-break: break-all;
+}

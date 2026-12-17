@@ -1,0 +1,220 @@
+/* 统计页样式（小小账本式改版）：全部走 var(--*)，图表为主角、克制无光效 */
+
+/* 周期切换：胶囊分段器 */
+.seg { display: flex; background: var(--panel-2); border-radius: 20rpx; padding: 6rpx; margin-bottom: 24rpx; }
+.seg-item {
+  flex: 1; text-align: center; padding: 12rpx 0; border-radius: 16rpx;
+  font-size: 26rpx; color: var(--text2);
+}
+.seg-item.on { background: var(--panel); color: var(--text); font-weight: 600; box-shadow: 0 2rpx 6rpx rgba(30, 70, 140, 0.10); }
+
+/* 空态 */
+.stub { margin-top: 32rpx; padding: 48rpx 32rpx; text-align: center; }
+.stub-title { font-size: 36rpx; font-weight: 500; color: var(--text); margin-bottom: 16rpx; }
+.stub-note { font-size: 26rpx; margin-top: 8rpx; }
+
+/* 卡头 */
+.sec-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20rpx; }
+.sec-h .sec-title { margin-bottom: 0; }
+
+/* ① 总览 */
+.fb-tip { font-size: 24rpx; margin-bottom: 12rpx; }
+.ov-label { font-size: 24rpx; }
+.ov-exp { font-size: 60rpx; font-weight: 700; color: var(--text); line-height: 1.3; letter-spacing: -1rpx; }
+.ov-badge {
+  display: inline-block; font-size: 22rpx; font-weight: 400;
+  padding: 4rpx 16rpx; border-radius: 999rpx; margin-left: 16rpx; vertical-align: 6rpx;
+}
+.ov-badge.down { background: var(--green-bg); color: var(--green); }
+.ov-badge.up { background: var(--red-bg); color: var(--red); }
+.ov-grid { display: flex; margin-top: 26rpx; border-top: 1rpx solid var(--line); padding-top: 24rpx; }
+.ov-cell { flex: 1; text-align: center; }
+.ov-cell + .ov-cell { border-left: 1rpx solid var(--line); }
+.ov-cell .k { font-size: 22rpx; }
+.ov-cell .v { font-size: 32rpx; font-weight: 700; margin-top: 4rpx; }
+.bgt { margin-top: 26rpx; }
+.bgt-track { height: 16rpx; border-radius: 8rpx; background: var(--panel-2); overflow: hidden; }
+.bgt-fill { height: 100%; border-radius: 8rpx; background: var(--accent); }
+.bgt-fill.over { background: var(--red); }
+.bgt-line { display: flex; justify-content: space-between; font-size: 23rpx; margin-top: 14rpx; }
+.bgt-fc { font-size: 23rpx; margin-top: 8rpx; }
+.green { color: var(--green); }
+.red { color: var(--red); }
+.blue { color: var(--accent); }
+
+/* ② 每日柱状图 */
+.mini-chips { display: flex; gap: 12rpx; }
+.mc {
+  font-size: 21rpx; padding: 4rpx 22rpx; border-radius: 999rpx;
+  background: var(--panel-2); color: var(--text2); border: 1rpx solid var(--line);
+}
+.mc.on { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+.bars { display: flex; align-items: flex-end; gap: 6rpx; height: 200rpx; position: relative; margin-top: 8rpx; }
+/* 1.2.0 配色定稿（用户 10-29 选「蜂蜜燕麦」）：暖色系，去 AI 感。
+   普通柱=燕麦、超日均=蜂蜜橙、今天=深蜜金；日均线用蜂蜜橙点题。 */
+.avg-line { position: absolute; left: 0; right: 0; border-top: 1rpx dashed #E0864E; z-index: 1; }
+.avg-tag {
+  position: absolute; right: 0; transform: translateY(-50%);
+  font-size: 18rpx; color: #C86A2E; background: #FBF0E4;
+  border-radius: 8rpx; padding: 2rpx 10rpx;
+}
+.bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+/* 1.2.0 视觉（用户 10-28「图案和颜色配比再好看一点」）：
+   柱子从"一条实色矩形"改成"上浅下深的渐变 + 更圆的顶角"。渐变让相邻柱子的
+   高度差看起来更柔和，圆角让它不像柱状图而像一列小竖条（跟全站圆角语言一致）。 */
+.bar-i {
+  display: block; border-radius: 8rpx 8rpx 2rpx 2rpx;
+  background: linear-gradient(180deg, #EFE3CC 0%, #E4D2B2 100%);
+}
+.bar-col.hot .bar-i { background: linear-gradient(180deg, #EFB071 0%, #E0864E 100%); }
+.bar-col.today .bar-i { background: linear-gradient(180deg, #D9A344 0%, #C8892E 100%); }
+/* 未到的日子：留一道极浅的底，让"这个月还有几天"看得出来，但不像有数据 */
+.bar-col.future .bar-i { background: var(--panel-2); border-radius: 8rpx 8rpx 2rpx 2rpx; }
+/* 轴刻度（2026-10-26 用户：条形图位置错乱）
+   .bars 是 12/31 个等宽列 + 6rpx 间隙，轴行必须用同一套栅格（等宽列 + 同 gap），
+   刻度才会落在各自柱子正下方。原来用 space-between 摊开文字，年视图只有 5 个
+   刻度时就整行平摊，「3月」跑到第 4 根柱子下面、「12月」飘到最右边空白处。 */
+.bar-x { display: flex; gap: 6rpx; margin-top: 10rpx; }
+.bar-x text {
+  flex: 1; min-width: 0; text-align: center; white-space: nowrap;
+  font-size: 17rpx; color: var(--muted);
+}
+.stats3 { display: flex; gap: 16rpx; margin-top: 24rpx; }
+.s3 {
+  flex: 1; background: var(--panel-2); border-radius: 18rpx; padding: 14rpx 0;
+  text-align: center; font-size: 21rpx; color: var(--muted);
+}
+.s3 b { display: block; font-size: 27rpx; margin-top: 4rpx; font-weight: 600; }
+
+/* ③ 环形图（2026-10-26 用户 D：中间的数字太大超标）
+   白洞 = 224 - 46*2 = 132rpx，是所有字号的安全宽度；金额再长就换「万」缩写，
+   字号三档兜底，任何一个金额都不会压到色环上。 */
+/* 环形图空态（2026-10-30 真机 V1.1 A-01）：面板常驻，只把环和明细换成一句说明，
+   不让「切到没数据的一侧」变成整块消失 */
+.donut-empty { padding: 56rpx 0 64rpx; text-align: center; color: #8A94A6; font-size: 26rpx; letter-spacing: .5rpx; }
+.donut-wrap { display: flex; align-items: center; gap: 32rpx; }
+/* 1.2.0：环外加一层很轻的投影、环内加一道 1rpx 描边。
+   原来环和卡片是同一张白纸上的两块平面色，边界靠颜色硬切；现在有了厚度。
+   投影透明度压到 0.10 以下——统计页是"克制无光效"的调子，重了就变仪表盘。 */
+.donut {
+  width: 224rpx; height: 224rpx; border-radius: 50%; flex-shrink: 0; position: relative;
+  background: var(--panel-2);
+  box-shadow: 0 6rpx 18rpx rgba(30, 70, 140, 0.10);
+}
+.donut-hole {
+  position: absolute; inset: 46rpx; background: var(--panel); border-radius: 50%;
+  box-shadow: 0 2rpx 8rpx rgba(30, 70, 140, 0.08), inset 0 0 0 1rpx var(--line);
+}
+.donut-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.dc-amt {
+  font-weight: 700; color: var(--text);
+  max-width: 132rpx; text-align: center; white-space: nowrap; line-height: 1.15;
+}
+.dc-s1 { font-size: 32rpx; }   /* ≤6 字：¥9999 / ¥1.19万 */
+.dc-s2 { font-size: 26rpx; }   /* 7~8 字：¥9999.99 */
+.dc-s3 { font-size: 22rpx; }   /* 更长：¥99999.99 */
+.dc-k { font-size: 19rpx; }
+.lg { flex: 1; min-width: 0; }
+.lg-row { display: flex; align-items: center; gap: 12rpx; padding: 8rpx 12rpx; border-radius: 14rpx; font-size: 23rpx; }
+.lg-row.sel { background: var(--panel-2); }
+/* 图例圆点跟环形图同形（原来是小方块，圈里是圆弧、旁边是方块，两套语言） */
+.dot { width: 16rpx; height: 16rpx; border-radius: 50%; flex-shrink: 0; }
+/* 分类图标（2026-10-26 换 Lucide 矢量）：原来靠 font-size 排 emoji，现在要有实体尺寸 */
+.lg-icon { width: 32rpx; height: 32rpx; flex-shrink: 0; display: flex; }
+.lg-name { color: var(--text); }
+.lg-row .pct { margin-left: auto; }
+.sel-detail { margin-top: 22rpx; border-top: 1rpx dashed var(--line); padding-top: 20rpx; }
+.sd-line { font-size: 23rpx; color: var(--text2); line-height: 1.7; }
+.sd-line + .sd-line { margin-top: 6rpx; }
+.sd-strong { color: var(--text); font-weight: 600; }
+/* 1.1.2-P1：分类明细入口。做成文字链而不是按钮——它是一句「还有更多」，
+   不是主操作，按钮会跟下面的周期切换抢注意力 */
+.sd-link { color: var(--accent); font-weight: 600; }
+
+/* ④ 近 6 月趋势 */
+.trend-row { display: flex; align-items: flex-end; gap: 16rpx; height: 180rpx; }
+.trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+.trend-bar-wrap { flex: 1; display: flex; align-items: flex-end; width: 100%; justify-content: center; }
+.trend-bar {
+  width: 28rpx; border-radius: 10rpx 10rpx 2rpx 2rpx;
+  background: linear-gradient(180deg, #EFB071 0%, #E0864E 100%);
+}
+.trend-label { font-size: 22rpx; margin-top: 8rpx; }
+
+/* ⑤ 待办回顾（A13，改版4） */
+.tr-stats { display: flex; gap: 16rpx; }
+.tr-cap { font-size: 22rpx; margin: 18rpx 0 8rpx; }
+.tr7 { height: 140rpx; }
+/* 1.2.0：待办柱用蜜黄——和「钱」的蜂蜜橙同族但明显更浅，一眼分得开事与钱 */
+.tr7-bar { background: linear-gradient(180deg, #EFD9A8 0%, #DDB865 100%); }
+.tr-count { font-size: 20rpx; }
+
+/* 通用 */
+.num { font-variant-numeric: tabular-nums; }
+
+/* ═══════════ 1.2.0 布局 B（用户 10-29 选定）：钱事分栏 ═══════════ */
+/* 分区小标：字距拉开、颜色压灰——只给上下两块一个呼吸的分界，不抢卡片 */
+.blk-k { font-size: 22rpx; color: var(--muted); letter-spacing: 6rpx; margin: 4rpx 6rpx 18rpx; }
+/* 总览卡是「钱」的门面：从上到下由浅入深一层渐变（B 预览同款，配色跟薄荷主题走） */
+.ov-grad { background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 70%); }
+/* 习惯 + 攒钱半宽并排：只有两三个数的卡占整行是浪费 */
+.half-row { display: flex; gap: 20rpx; }
+.panel.half { flex: 1; min-width: 0; }
+.hc-big { font-size: 44rpx; font-weight: 700; color: var(--text); line-height: 1.3; }
+.hc-unit { font-size: 22rpx; font-weight: 400; color: var(--muted); }
+.hc-bar { height: 10rpx; border-radius: 999rpx; background: var(--panel-2); overflow: hidden; margin: 16rpx 0 12rpx; }
+.hc-bar-in { height: 100%; border-radius: 999rpx; background: var(--accent); }
+.hc-line { font-size: 22rpx; }
+.hc-more { font-size: 22rpx; text-align: right; padding-top: 14rpx; }
+
+/* ═══════════ W-9 公共改造包：逐日报表表格（对标参考5） ═══════════ */
+.rp-row {
+  display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+  padding: 14rpx 0; border-bottom: 1rpx solid var(--panel-2);
+  font-size: 24rpx; align-items: baseline;
+}
+.rp-head { font-size: 22rpx; border-bottom: 1rpx solid var(--line-hi); }
+.rp-date { color: var(--text2); }
+.rp-num { text-align: right; }
+/* 1.1.2：每行可点进当天流水，按下给一层底色，否则看不出这行能点 */
+.rp-row-on { background: var(--panel-2); }
+
+/* 1.1.2：总览卡整卡可点，右下角一句「点哪儿」的提示（弱化，别抢支出大字） */
+.ov-more { text-align: right; font-size: 22rpx; padding-top: 16rpx; }
+
+/* ═══════════ W3/P3-7：月视图月份导航 ═══════════ */
+.mnav{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:14rpx 4rpx 0;padding:6rpx 12rpx;
+}
+.marr2{font-size:24rpx;color:var(--accent);padding:10rpx 16rpx;border-radius:12rpx;background:var(--panel)}
+.mnav-label{font-size:26rpx;font-weight:600;color:var(--text)}
+
+/* ═══ W7（方案 B2）：统计页同套薄荷换肤（与记账页一致，不动全局蓝白） ═══ */
+page {
+  --bg: #F2F8F4;
+  --panel-2: #EAF5EF;
+  --line: rgba(30, 110, 70, 0.14);
+  --line-hi: rgba(29, 157, 95, 0.32);
+  --accent: #1D9D5F;
+  --accent-deep: #16794A;
+}
+
+/* ---------- 1.1.1-F5：攒钱进度卡 ----------
+   总进度条一条，下面每个目标一条细条（颜色跟目标自己的 color 走，与攒钱页一致）。
+   达成不打 100% 条而是标「已达成」文字——数字上看 100% 和 103% 一样长，文字不会说谎 */
+.sv-total { height: 10rpx; border-radius: 999rpx; background: var(--bg); overflow: hidden; margin: 14rpx 0 20rpx; }
+.sv-total-in { height: 100%; border-radius: 999rpx; background: #E0864E; }
+.sv-row { margin-bottom: 18rpx; }
+.sv-row:last-child { margin-bottom: 8rpx; }
+.sv-row-h { display: flex; align-items: center; gap: 10rpx; }
+.sv-name { font-size: 24rpx; color: var(--text); font-weight: 500; }
+.sv-day { font-size: 20rpx; margin-left: auto; }
+.sv-done { font-size: 20rpx; font-weight: 600; color: var(--green); margin-left: auto; }
+.sv-bar { height: 8rpx; border-radius: 999rpx; background: var(--bg); overflow: hidden; margin: 8rpx 0 6rpx; }
+/* 1.2.0 配色定稿：攒钱条也进蜂蜜燕麦系；绿保留给「已达成」文字作语义色 */
+.sv-bar-in { height: 100%; border-radius: 999rpx; background: #E0864E; }
+.sv-green { background: #6E8B5E; }
+.sv-gold { background: #D9A344; }
+.sv-cyan { background: #97A97C; }
+.sv-num { font-size: 20rpx; }

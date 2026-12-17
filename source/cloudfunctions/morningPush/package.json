@@ -1,0 +1,9 @@
+{
+  "name": "morningPush",
+  "version": "1.0.0",
+  "description": "晨报订阅消息推送：快照存取 + 每日 7:00 定时发送",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,26 @@
+<view class="page-pad {{themeClass}}">
+
+  <view class="panel">
+    <view class="sec-title">回收站 <text class="muted cnt-tip" wx:if="{{count}}">{{count}} 条 · 保留 7 天</text></view>
+
+    <view wx:if="{{!items.length}}" class="empty muted">回收站是空的</view>
+
+    <view wx:for="{{items}}" wx:key="id" class="trash-item">
+      <view class="trash-row">
+        <text class="trash-tag">{{item.typeLabel}}</text>
+        <text class="trash-text">{{item.text}}</text>
+        <text wx:if="{{item.amount}}" class="trash-amount {{item.isIncome ? 'v-income' : 'v-expense'}}">¥{{item.amount}}</text>
+      </view>
+      <view class="trash-foot">
+        <text class="muted">删于 {{item.timeText}} · 剩 {{item.leftDays}} 天</text>
+        <view class="trash-actions">
+          <view class="t-btn restore" bindtap="onRestore" data-id="{{item.id}}">恢复</view>
+          <view class="t-btn purge" bindtap="onPurge" data-id="{{item.id}}">彻底删除</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="tip muted">「恢复」原样找回；删除满 7 天的记录系统自动清除</view>
+  </view>
+
+</view>

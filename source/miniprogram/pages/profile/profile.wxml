@@ -1,0 +1,167 @@
+<view class="page-pad {{themeClass}}">
+
+  <!-- 档案行（改版1）：头像 → 名称+Lv → NO.编号 -->
+  <view class="panel card-head">
+    <view class="head-row">
+      <!-- 2026-10-26 用户：点头像没反应。
+           原来是盖一层透明 button 走微信头像授权——真机上这条路
+           时灵时不灵，且失败时悄无声息。改成整块可点，用 proven 的 chooseMedia，
+           每一步都有可见反馈（选图/失败/隐私未授权都弹窗说清楚）。 -->
+      <view class="ava-wrap" bindtap="onAvatarTap">
+        <image class="ava-img" src="{{avatar}}" mode="aspectFill" />
+      </view>
+      <view class="head-main">
+        <view class="head-l1">
+          <text class="head-name">{{host}}</text>
+          <text class="lvl-chip">Lv.{{level}}</text>
+        </view>
+        <view class="uid-chip" bindtap="onCopyUid">{{uid}}<text class="uid-copy">复制</text></view>
+        <view class="head-realm">{{realm}} · 累计 {{totalExp}} 修为</view>
+      </view>
+    </view>
+    <view class="muted exp-txt">点头像可换（相册/拍照/修炼立绘）· 点编号复制</view>
+  </view>
+
+  <!-- 修行面板（混搭稿）：境界进度开场 + 四格仪表盘 + 成就图鉴 + 三笔数一行 -->
+  <view class="panel">
+    <view class="sec-title">修行面板</view>
+
+    <view class="realm-row">
+      <text class="realm-name">{{realm}} · {{stageCn}}</text>
+      <text class="realm-lv muted">Lv.{{level}}</text>
+    </view>
+    <view class="exp-bar"><view class="exp-fill" style="width: {{expMax ? cur * 100 / expMax : 0}}%"></view></view>
+    <view class="exp-line">
+      <text class="muted">修为 {{cur}}/{{expMax}}</text>
+      <text class="muted" wx:if="{{realmGap > 0}}">距{{nextRealm}}还差 {{realmGap}}</text>
+      <text class="muted" wx:else>已至最高境</text>
+    </view>
+
+    <!-- 1.1.2：四格各自有家——支出/收入去记账（带 type），完成率去待办，连击回首页签到 -->
+    <view class="panel4">
+      <view class="p4" bindtap="goMonthLedger" data-type="expense" hover-class="p4-on">
+        <view class="p4v p4red">¥{{stat.expense}}</view>
+        <view class="p4k muted">本月支出</view>
+      </view>
+      <view class="p4" bindtap="goMonthLedger" data-type="income" hover-class="p4-on">
+        <view class="p4v p4green">¥{{stat.income}}</view>
+        <view class="p4k muted">本月收入</view>
+      </view>
+      <view class="p4" bindtap="goAllTasks" hover-class="p4-on">
+        <view class="p4v p4cyan">{{todoRate}}</view>
+        <view class="p4k muted">待办完成率</view>
+      </view>
+      <view class="p4" bindtap="goHomeSign" hover-class="p4-on">
+        <view class="p4v p4gold">{{streak}}天</view>
+        <view class="p4k muted">签到连击</view>
+      </view>
+    </view>
+
+    <!-- 成就图鉴（1.2.0）：6 枚单档 → 5 维度 × 12 成就 × 3 档。
+         每个成就一格，格内是「当前最高档的徽章 + 名称 + 进度条 + 下一档还差多少」。
+         未点亮的写条件（怎么拿到），已点亮的写日期（什么时候拿到的）。 -->
+    <view class="medal-sec">
+      <text>成就图鉴</text>
+      <text class="medal-cnt">已点亮 {{medalLit}}/{{medalTotal}} 枚 · {{medalDefs}} 个成就</text>
+    </view>
+    <view wx:for="{{medalGroups}}" wx:key="key" wx:for-item="g" class="medal-dim">
+      <view class="medal-dim-h">{{g.name}}</view>
+      <view class="medal-grid">
+        <view class="medal {{m.lit ? 'on ' + m.tierCls : 'lock'}} {{m.maxed ? 'maxed' : ''}}"
+              wx:for="{{g.items}}" wx:key="key" wx:for-item="m">
+          <view class="medal-ic">{{m.ch}}<text wx:if="{{m.tierCn}}" class="medal-tier">{{m.tierCn}}</text></view>
+          <view class="medal-name">{{m.name}}</view>
+          <view class="medal-bar" wx:if="{{!m.maxed}}"><view class="medal-bar-in {{m.tierCls}}" style="width: {{m.pct}}%;"></view></view>
+          <view wx:if="{{m.maxed}}" class="medal-date">已满级 {{m.date}}</view>
+          <view wx:elif="{{m.lit}}" class="medal-prog">{{m.prog}}</view>
+          <view wx:else class="medal-cond">{{m.cond}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底行同样分头可点：三个数分属记账 / 待办 / 习惯 -->
+    <view class="cnt-merge muted">金币 {{gold}} ·
+      <text class="cm-link" bindtap="goMonthLedger">记账 {{stat.bills}}</text> ·
+      <text class="cm-link" bindtap="goAllTasks">待办 {{stat.todosAll}}</text> ·
+      <text class="cm-link" bindtap="goHabits">打卡 {{habitCount}}</text></view>
+  </view>
+
+  <!-- 资产总览（改版2 A6）：余额 = 期初 + 该账户收入 − 支出；无 account 旧账/表外账户不计入 -->
+  <view class="panel">
+    <view class="sec-title">资产总览 <text class="muted cnt-tip">点账户改余额 · 长按管理</text></view>
+    <view wx:for="{{assets.list}}" wx:key="name" class="asset-row"
+      bindtap="onAssetTap" bindlongpress="onAssetLongpress" data-name="{{item.name}}">
+      <text class="asset-name">{{item.name}}</text>
+      <text class="asset-bal">¥{{item.bal}}</text>
+    </view>
+    <view class="asset-total">
+      <text class="muted">合计</text>
+      <text class="asset-bal asset-total-v">¥{{assets.total}}</text>
+    </view>
+    <!-- 1.1.1-F5：罐里的钱还在这张卡上，所以「合计」不动，另说「能动用多少」 -->
+    <view wx:if="{{saving.has}}" class="avail-line muted">可用 ¥{{saving.availText}}（已攒 ¥{{saving.savedText}}）</view>
+    <!-- 1.1.2 入口修复：去掉 wx:if —— 原来没建过目标就整行不渲染，新用户永远进不去攒钱页 -->
+    <view class="saving-line" bindtap="goSaving">
+      <text class="debt-label">攒钱</text>
+      <text class="saving-val">{{saving.text}}</text>
+      <text class="muted debt-go">›</text>
+    </view>
+    <view class="debt-line" bindtap="onDebtOpen">
+      <text class="debt-label">欠款</text>
+      <text class="debt-val">¥{{debtTotal}}<text wx:if="{{debts.length}}" class="muted"> · {{debts.length}} 笔</text></text>
+      <text class="muted debt-go">›</text>
+    </view>
+    <view class="asset-add" bindtap="onAssetAdd">＋ 添加账户（最多 8 个）</view>
+    <view class="tip muted">点账户直接改余额（自动反推期初）· 长按设期初/看流水/改名/删除</view>
+  </view>
+
+  <!-- 欠款管理弹层：行内编辑（blur 落库），提醒复用 A2 还款待办 -->
+  <view wx:if="{{debtOpen}}" class="mask" bindtap="onDebtClose">
+    <view class="sheet" catchtap="stopDebtBubble">
+      <view class="sheet-title">欠款管理</view>
+      <view class="muted sheet-desc">用小程序前的欠款也可补录；「还款提醒」会自动生成一条还款待办，到点推送</view>
+
+      <view wx:for="{{debts}}" wx:key="id" class="debt-item">
+        <view class="debt-r1">
+          <input class="debt-in debt-in-name" value="{{item.name}}" placeholder="名称（如 花呗）"
+            placeholder-class="muted" data-index="{{index}}" bindblur="onDebtName" />
+          <input class="debt-in debt-in-amt" type="digit" value="{{item.amount}}" placeholder="金额"
+            placeholder-class="muted" data-index="{{index}}" bindblur="onDebtAmount" />
+          <view class="debt-del" catchtap="onDebtDel" data-index="{{index}}">还清</view>
+        </view>
+        <view class="debt-r2">
+          <picker mode="date" value="{{item.due}}" catchchange="onDebtDue" data-index="{{index}}">
+            <view class="time-pill {{item.due ? '' : 'dim'}}">{{item.due || "还款日（选填）"}}</view>
+          </picker>
+          <view class="debt-remind {{item.remind ? 'on' : ''}}" catchtap="onDebtRemind" data-index="{{index}}">
+            {{item.remind ? "🔔 提醒已开" : "🔕 还款提醒"}}
+          </view>
+        </view>
+      </view>
+
+      <view class="tpl-add muted" bindtap="onDebtAdd">＋ 记一笔欠款</view>
+      <view class="debt-sum muted" wx:if="{{debts.length}}">共 {{debts.length}} 笔 · 合计 ¥{{debtTotal}}</view>
+      <!-- 1.1.2-P1：提醒开着的欠款在待办里各有一条「还款：X」，这里给一条直达 -->
+      <view class="debt-tolist muted" wx:if="{{debts.length}}" bindtap="goDebtTodos">开通了提醒的欠款，会在待办里各生成一条还款提醒 · 去看 ›</view>
+      <view class="sheet-actions">
+        <view class="btn-main" bindtap="onDebtClose">完成</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据管理 / 系统设置 / 主题 已于 2026-10-25 迁到「设置」页（用户 R4）。
+       本页保留身份相关：称呼、头衔（用户明确要求留在这里，不要一起搬走）。 -->
+  <view class="panel">
+    <view class="sec-title">身份</view>
+    <view class="field-row">
+      <text class="muted">系统对你的称呼</text>
+      <input class="host-input" value="{{host}}" bindconfirm="onHostInput" bindblur="onHostInput" placeholder="宿主" placeholder-class="muted" />
+    </view>
+    <view class="field-row">
+      <text class="muted">修行头衔（首页署名位）</text>
+      <input class="host-input" value="{{hostTitle}}" bindconfirm="onTitleInput" bindblur="onTitleInput" placeholder="留空则不显示" placeholder-class="muted" />
+    </view>
+    <view class="tip muted">设置位置、数据备份、智能解析开关、主题，都在首页右上角「⚙」设置里</view>
+  </view>
+
+</view>

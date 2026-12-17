@@ -1,0 +1,9 @@
+{
+  "name": "taskRemind",
+  "version": "1.0.0",
+  "description": "A2 任务到点提醒：清单存取 + 每分钟扫描推送订阅消息",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

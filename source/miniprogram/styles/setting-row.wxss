@@ -1,0 +1,33 @@
+/* 设置类列表行（settings / data / system / location 四页共用）
+ * 2026-10-25 版本A：抽出来一份，避免四个页面各写一遍——改一次样式要改四处，
+ * 迟早改漏一处导致风格不一致。新页面统一 @import 本文件。 */
+
+.set-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22rpx 0; border-bottom: 1rpx dashed var(--line);
+}
+.set-row:last-child { border-bottom: none; }
+
+.set-main { flex: 1; min-width: 0; }
+.set-name { font-size: 28rpx; color: var(--text); }
+.set-sub { font-size: 22rpx; color: var(--muted); margin-top: 6rpx; line-height: 1.5; }
+
+.set-arrow { flex-shrink: 0; font-size: 36rpx; color: var(--muted); margin-left: 16rpx; line-height: 1; }
+.set-val { flex-shrink: 0; font-size: 26rpx; color: var(--cyan); margin-left: 16rpx; }
+/* 静态信息（版本号等）：比 set-val 弱一档，不抢「当前值」的视觉优先级 */
+.set-ver { flex-shrink: 0; font-size: 24rpx; color: var(--muted); margin-left: 16rpx; }
+
+/* 输入框（手动输入城市名等） */
+.set-input {
+  width: 300rpx; background: var(--bg); border: 1rpx solid var(--line-hi);
+  border-radius: 12rpx; padding: 10rpx 20rpx; color: var(--text2);
+  font-size: 26rpx; text-align: right;
+}
+
+/* 主按钮（保存） */
+.set-btn {
+  margin-top: 32rpx; background: var(--cyan); color: #fff;
+  border-radius: 16rpx; font-size: 28rpx; padding: 22rpx 0; text-align: center;
+}
+.set-btn-hover { opacity: 0.85; }
+.set-btn.ghost { background: transparent; color: var(--muted); border: 1rpx solid var(--line-hi); }

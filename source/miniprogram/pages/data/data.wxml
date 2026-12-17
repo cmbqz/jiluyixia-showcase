@@ -1,0 +1,108 @@
+<view class="page-pad {{themeClass}}">
+
+  <view class="panel">
+    <view class="sec-title">数据管理</view>
+
+    <view class="set-row" bindtap="goTrash">
+      <view class="set-main">
+        <view class="set-name">回收站</view>
+        <view class="set-sub">删除的记录保留 7 天，期间可还原</view>
+      </view>
+      <text class="set-arrow">›</text>
+    </view>
+
+    <view class="set-row" bindtap="onExport">
+      <view class="set-main">
+        <view class="set-name">导出备份</view>
+        <!-- 2026-10-26 用户问"为什么导出的是 TXT"：微信只允许转发这几种后缀，
+             .json 传不出去。内容还是 JSON，改成 .txt 只是换个信封。 -->
+        <view class="set-sub">v1.1 格式，含档案与全部设置；后缀是 .txt（微信只放行这几种），内容仍是 JSON</view>
+      </view>
+      <text class="set-val">导出</text>
+    </view>
+
+    <view class="set-row" bindtap="onExportCsv">
+      <view class="set-main">
+        <view class="set-name">导出记账 CSV</view>
+        <view class="set-sub">日期/类型/金额/分类/账户/备注，可直接导入其他记账软件或 Excel</view>
+      </view>
+      <text class="set-val">导出</text>
+    </view>
+
+    <view class="set-row" bindtap="onImport">
+      <view class="set-main">
+        <view class="set-name">导入备份</view>
+        <view class="set-sub">从聊天里选 .txt 备份文件，或粘贴剪贴板里的 JSON</view>
+      </view>
+      <text class="set-val">导入</text>
+    </view>
+
+    <view class="set-row" bindtap="goBillImport">
+      <view class="set-main">
+        <view class="set-name">导入账单</view>
+        <view class="set-sub">把微信 / 支付宝 / 银行的 CSV 账单批量记进来</view>
+      </view>
+      <text class="set-arrow">›</text>
+    </view>
+
+    <!-- 1.1.2-P2：派生待办与宿主对不上时（删了欠款、待办还在），这里能扫出来并清掉。
+         放在数据管理而不是设置首页：它是「偶尔体检一次」，不是每天要点的开关。 -->
+    <view class="set-row" bindtap="onCheckup">
+      <view class="set-main">
+        <view class="set-name">数据体检</view>
+        <view class="set-sub">查一遍待办和欠款、攒钱、课表、习惯有没有对不上的残留</view>
+      </view>
+      <text class="set-val">{{ckBusy ? "检查中…" : "检查"}}</text>
+    </view>
+  </view>
+
+  <view class="tip muted">备份含编号 / 修为 / 勋章 / 头像与全部设置，换机导入即续号；记录按 id 合并、不删本机已有数据，档案以备份为准</view>
+
+  <view class="panel">
+    <view class="sec-title">清理</view>
+
+    <view class="set-row" bindtap="onClear">
+      <view class="set-main">
+        <view class="set-name danger">清空全部记录</view>
+        <view class="set-sub">记录与习惯一并清空，7 天内可还原；编号与档案不动</view>
+      </view>
+      <text class="set-val danger">清空</text>
+    </view>
+
+    <view class="set-row" bindtap="onReset">
+      <view class="set-main">
+        <view class="set-name danger">恢复出厂</view>
+        <view class="set-sub">连设置、编号与档案一起删除，不可还原</view>
+      </view>
+      <text class="set-val danger">重置</text>
+    </view>
+  </view>
+
+  <view class="tip muted">清空前建议先导出一份备份；「恢复出厂」会连修为与勋章一起抹掉，需点两次确认</view>
+
+  <!-- 数据体检结果：按类分组，每条都说清「为什么对不上」——
+       只说「发现 3 条异常」等于让用户赌，他不敢点清理 -->
+  <view wx:if="{{ckOpen}}" class="ck-mask" bindtap="onCheckupClose">
+    <view class="ck-sheet" catchtap="noop">
+      <view class="ck-title">数据体检</view>
+      <view class="ck-desc muted">发现 {{ckTotal}} 条对不上的记录，逐条都写了原因</view>
+
+      <scroll-view scroll-y class="ck-body">
+        <view wx:for="{{ckGroups}}" wx:key="key" class="ck-group">
+          <view class="ck-g-title">{{item.title}} · {{item.items.length}} 条</view>
+          <view class="ck-g-desc muted">{{item.desc}}</view>
+          <view wx:for="{{item.items}}" wx:for-item="row" wx:key="id" class="ck-item">
+            <view class="ck-i-text">{{row.text}}</view>
+            <view class="ck-i-why muted">{{row.why}}</view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="ck-actions">
+        <view class="ck-btn ghost" bindtap="onCheckupClose">先放着</view>
+        <view class="ck-btn main" bindtap="onCheckupClean">{{ckBusy ? "清理中…" : "清理 " + ckTotal + " 条"}}</view>
+      </view>
+    </view>
+  </view>
+
+</view>

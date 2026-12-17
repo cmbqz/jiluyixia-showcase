@@ -1,0 +1,80 @@
+<view class="page-pad {{themeClass}}">
+
+  <view class="panel">
+    <view class="sec-title">习惯打卡 <text class="muted cnt-tip" wx:if="{{hasAny}}">今日已打 {{todayCount}} / {{habits.length}} 个</text></view>
+
+    <!-- 新建习惯（用户 10-25）：添加即计入今天的打卡 -->
+    <view class="hb-add">
+      <input class="hb-add-input" placeholder="添加习惯，如 跑步 / 背单词" placeholder-class="ph"
+        value="{{habitInput}}" bindinput="onHabitInput" confirm-type="done" bindconfirm="onHabitAdd" />
+      <view class="hb-add-btn" bindtap="onHabitAdd">添加</view>
+    </view>
+
+    <view wx:if="{{!hasAny}}" class="empty muted">还没有打卡记录——上面输入一个，或去记账页说一句「跑步」</view>
+  </view>
+
+  <view class="panel" wx:for="{{habits}}" wx:key="name" wx:for-item="h">
+    <view class="hb-head">
+      <text class="hb-name">{{h.name}}</text>
+      <text class="hb-streak" wx:if="{{h.streak}}">{{h.streak}} 天连击</text>
+      <view class="hb-check" wx:if="{{!h.todayDone && h.dueToday}}" bindtap="onCheckin" data-name="{{h.name}}">打卡</view>
+      <text class="hb-none" wx:elif="{{!h.dueToday}}">今天不用</text>
+      <text class="hb-done" wx:else>今日已打卡</text>
+      <!-- 2026-10-25 增删改查：编辑 / 撤销今日 / 删除 都收在这里 -->
+      <view class="hb-more" catchtap="onMore" data-name="{{h.name}}">···</view>
+    </view>
+
+    <!-- 热力图紧跟标题（用户 D）：此前在卡片底部，习惯一多要一直往下拉才看得到 -->
+    <view class="hb-heat">
+      <view wx:for="{{h.cells}}" wx:key="index" wx:for-item="c"
+        class="hb-cell {{c.on ? 'on' : ''}}" bindtap="onCellTap" data-on="{{c.on}}" data-md="{{c.md}}" data-note="{{c.note}}"></view>
+    </view>
+    <view class="hb-heat-label muted">近 30 天 · 点格子看那天</view>
+
+    <!-- 打卡频率：点这里改，默认每天 -->
+    <view class="hb-freq" bindtap="onFreq" data-name="{{h.name}}">{{h.freqLabel}}<text wx:if="{{h.goal}}"> · {{h.doneDays}}/{{h.goal}} 天</text> ›</view>
+
+    <view class="hb-stats muted">累计 {{h.total}} 次 · 本月 {{h.monthCount}} 次<text wx:if="{{h.note}}"> · 备注：{{h.note}}</text></view>
+  </view>
+
+  <view class="tip muted" wx:if="{{hasAny}}">点卡片右上「⋯」可编辑、撤销今日打卡或删除；漏打的日子也能在编辑里补</view>
+
+  <!-- ============ 编辑弹层（2026-10-25） ============ -->
+  <view wx:if="{{editing}}" class="mask" bindtap="closeEdit"></view>
+  <view wx:if="{{editing}}" class="sheet" catchtap="noop">
+    <view class="sheet-title">编辑「{{eOrig}}」</view>
+
+    <view class="form-row">
+      <text class="muted">频率</text>
+      <text class="e-val" bindtap="onEFreq">{{eFreqLabel}} ›</text>
+    </view>
+
+    <view class="form-row">
+      <text class="muted">开始日期</text>
+      <picker mode="date" value="{{eStart}}" bindchange="onEStart">
+        <view class="form-input time">{{eStart || "不限（从第一次打卡算）"}}</view>
+      </picker>
+    </view>
+
+    <view class="form-row">
+      <text class="muted">目标天数</text>
+      <input class="form-input sm" type="number" value="{{eGoal}}" bindinput="onEGoal" placeholder="选填" placeholder-class="ph" />
+    </view>
+
+    <view class="form-row">
+      <text class="muted">备注</text>
+      <input class="form-input" value="{{eNote}}" bindinput="onENote" placeholder="选填，如 每次 30 分钟" placeholder-class="ph" />
+    </view>
+
+    <view class="form-row">
+      <text class="muted">补卡</text>
+      <picker mode="date" value="{{eBackfill}}" bindchange="onBackfill">
+        <view class="form-input time">{{eBackfill || "选一天补打卡"}}</view>
+      </picker>
+    </view>
+
+    <view class="btn-main" bindtap="onSaveEdit">保存修改</view>
+    <view class="btn-del" bindtap="confirmDelete" data-name="{{eOrig}}">删除这个习惯</view>
+  </view>
+
+</view>

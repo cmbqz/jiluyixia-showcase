@@ -1,0 +1,127 @@
+<view class="page-pad {{themeClass}}">
+
+  <view class="panel">
+    <view class="sec-title">
+      导入账单
+      <text class="cnt-tip muted">微信 / 支付宝 / 银行 CSV</text>
+    </view>
+
+    <view class="lead">从微信、支付宝或银行 APP 导出账单为 CSV，发进微信（文件传输助手即可），再回这里选中它。导入前会先给你看预览，确认后才写入。</view>
+
+    <view class="btn-main" bindtap="onPickFile">{{busy ? '解析中…' : '选择账单文件'}}</view>
+
+    <view class="btn-ghost" bindtap="toggleHelp">{{helpOpen ? '收起导出步骤' : '怎么导出账单？'}}</view>
+
+    <block wx:if="{{helpOpen}}">
+      <view class="help">
+        <view class="help-src">微信</view>
+        <view class="help-step">我 → 服务 → 钱包 → 账单 → 右上角「…」→ 下载账单 → 用于个人对账 → 选时间 → 填邮箱</view>
+        <view class="help-step">邮件里的压缩包解压，得到 CSV 文件</view>
+
+        <view class="help-src">支付宝</view>
+        <view class="help-step">我的 → 账单 → 右上角「…」→ 开具交易流水证明 → 用于个人对账 → 填邮箱</view>
+        <view class="help-step">解压后得到 CSV</view>
+
+        <view class="help-src">银行 APP</view>
+        <view class="help-step">交易明细 → 导出 / 下载，格式选 CSV（若只有 Excel，请先「另存为 CSV」）</view>
+        <view class="help-step">各行列表头不统一，导入时可手动指定哪一列是日期、哪一列是金额</view>
+      </view>
+    </block>
+  </view>
+
+  <block wx:if="{{stage === 'preview'}}">
+
+    <view class="panel fail-panel" wx:if="{{failReason}}">
+      <view class="sec-title">没能识别出账目</view>
+      <view class="fail-txt">{{failReason}}</view>
+      <view class="tip">常见原因：文件不是 CSV（Excel 请先「另存为 CSV」）、用的是 Tab 或分号分隔、
+        或者表头被删掉了。可以点下面「换个文件」再试。</view>
+    </view>
+
+    <view class="panel">
+      <view class="sec-title">
+        识别结果
+        <text class="cnt-tip muted">{{sourceLabel}}</text>
+      </view>
+      <view class="file-name muted" wx:if="{{fileName}}">{{fileName}}</view>
+
+      <view class="kv-row" wx:if="{{stats.total}}">
+        <text class="kv-k">时间跨度</text>
+        <text class="kv-v">{{stats.from}} 至 {{stats.to}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-k">支出合计</text>
+        <text class="kv-v out">-{{stats.expense}}</text>
+      </view>
+      <view class="kv-row">
+        <text class="kv-k">收入合计</text>
+        <text class="kv-v in">+{{stats.income}}</text>
+      </view>
+      <view class="kv-row" wx:if="{{stats.skipped}}">
+        <text class="kv-k">跳过</text>
+        <text class="kv-v">{{stats.skipped}} 条</text>
+      </view>
+
+      <view class="tip" wx:if="{{skipReasons.length}}">
+        <text wx:for="{{skipReasons}}" wx:key="why">{{item.why}} {{item.n}} 条；</text>
+        不计收支的是提现、零钱互转这类内部搬运，未成交的是已关闭/退款的单
+      </view>
+
+      <!-- 本次做了哪些自动推断，明说，不让人猜 -->
+      <view class="notice" wx:for="{{notes}}" wx:key="*this">{{item}}</view>
+
+      <view class="diag-toggle muted" bindtap="toggleDiag">
+        {{diagOpen ? '收起识别详情' : '识别详情（认错了列？看这里）'}}
+      </view>
+      <view class="diag" wx:if="{{diagOpen && diagText}}">{{diagText}}</view>
+    </view>
+
+    <!-- 被跳过的行：把原文摆出来，别只报一个"跳过 N 条" -->
+    <view class="panel" wx:if="{{skipSamples.length}}">
+      <view class="sec-title">
+        被跳过的行
+        <text class="cnt-tip muted">下列为前 {{skipSamples.length}} 条样例</text>
+      </view>
+      <view class="skip-row" wx:for="{{skipSamples}}" wx:key="index">
+        <text class="skip-why">{{item.why}}</text>
+        <text class="skip-raw">{{item.raw}}</text>
+      </view>
+      <view class="tip">这些没有进账。若其中有该记的账，把这段截图发我，按原样补识别规则。</view>
+    </view>
+
+    <view class="panel" wx:if="{{preview.length}}">
+      <view class="sec-title">
+        前 {{preview.length}} 条
+        <text class="cnt-tip muted">共 {{stats.total}} 条待导入</text>
+      </view>
+
+      <view class="bill-row" wx:for="{{preview}}" wx:key="date">
+        <view class="bill-main">
+          <view class="bill-text">{{item.text}}</view>
+          <view class="bill-sub">{{item.date}} {{item.time}} · {{item.category}}</view>
+        </view>
+        <view class="bill-amt {{item.income ? 'in' : 'out'}}">{{item.amount}}</view>
+      </view>
+
+      <view class="tip">分类由关键词自动判定，认不准的导完可在记账页逐条改</view>
+    </view>
+
+    <view class="panel" wx:if="{{stats.total}}">
+      <view class="sec-title">记到哪个账户</view>
+      <view class="acc-wrap">
+        <view class="acc {{accountIdx === index ? 'sel' : ''}}"
+              wx:for="{{accounts}}" wx:key="*this"
+              data-idx="{{index}}" bindtap="onPickAccount">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="btn-main" wx:if="{{stats.total}}" bindtap="onConfirm">确认导入 {{stats.total}} 条</view>
+    <view class="btn-ghost" bindtap="onRepick">{{stats.total ? '换个文件' : '换个文件再试'}}</view>
+
+  </block>
+
+  <view class="src-note">
+    账单由你本人导出并导入，数据只存在本机，不会上传
+  </view>
+
+</view>

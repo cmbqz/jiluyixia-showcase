@@ -1,0 +1,175 @@
+/* 攒钱罐页（1.1.1-F1/F2）
+ * 色值一律走 var(--*)（项目约定：页面禁止自定义色值）。
+ * 四支语义色 accent/green/gold/cyan 用 class 映射，避免在 WXML 里拼 CSS 变量名。 */
+
+/* ---------- 语义色 ---------- */
+.c-accent { color: var(--accent); }
+.c-green { color: var(--green); }
+.c-gold { color: var(--gold); }
+.c-cyan { color: var(--cyan); }
+.bg-accent { background: var(--accent); }
+.bg-green { background: var(--green); }
+.bg-gold { background: var(--gold); }
+.bg-cyan { background: var(--cyan); }
+
+/* ---------- 总览 ---------- */
+.sv-hero { padding-bottom: 24rpx; }
+.sv-hero-top { display: flex; align-items: baseline; justify-content: space-between; }
+.sv-hero-num { display: flex; align-items: baseline; }
+.sv-hero-cur { font-size: 46rpx; font-weight: 600; color: var(--text); letter-spacing: 0.5rpx; }
+.sv-hero-tgt { font-size: 26rpx; color: var(--muted); }
+.sv-hero-pct { font-size: 30rpx; font-weight: 600; color: var(--accent); }
+.sv-bar {
+  height: 16rpx; border-radius: 999rpx; background: var(--panel-2);
+  margin: 20rpx 0 14rpx; overflow: hidden;
+}
+.sv-bar.slim { height: 12rpx; margin: 16rpx 0 12rpx; }
+.sv-bar-in {
+  height: 100%; border-radius: 999rpx; background: var(--accent);
+  transition: width 0.45s ease;
+}
+.sv-bar-in.bg-green { background: var(--green); }
+.sv-bar-in.bg-gold { background: var(--gold); }
+.sv-bar-in.bg-cyan { background: var(--cyan); }
+.sv-hero-sub { font-size: 21rpx; }
+
+/* ---------- 空态 ---------- */
+.sv-empty-t { font-size: 28rpx; color: var(--text); margin-top: 8rpx; }
+.sv-empty-s { font-size: 22rpx; line-height: 1.7; margin-top: 10rpx; }
+.sv-chips { display: flex; flex-wrap: wrap; gap: 14rpx; margin-top: 24rpx; }
+.sv-chip {
+  flex: 1 1 46%; min-width: 46%; box-sizing: border-box;
+  background: var(--panel-2); border: 1rpx solid var(--line);
+  border-radius: 18rpx; padding: 18rpx 20rpx;
+}
+.sv-chip-i { display: block; font-size: 26rpx; font-weight: 600; }
+.sv-chip-s { display: block; font-size: 20rpx; color: var(--muted); margin-top: 4rpx; }
+
+/* ---------- 分组标题 ---------- */
+.sv-sec {
+  font-size: 23rpx; color: var(--muted); font-weight: 600;
+  padding: 10rpx 6rpx 14rpx;
+}
+
+/* ---------- 目标卡 ---------- */
+.sv-card { padding: 24rpx 26rpx; }
+.sv-card.done { opacity: 0.72; }
+.sv-card-head { display: flex; align-items: center; gap: 16rpx; }
+.sv-ic {
+  flex-shrink: 0; width: 64rpx; height: 64rpx; border-radius: 18rpx;
+  background: var(--panel-2); display: flex; align-items: center; justify-content: center;
+}
+.sv-ic.ok { background: var(--green-bg); color: var(--green); font-size: 30rpx; font-weight: 700; }
+/* 图标本体用 ic-cat-* 的 background-image，尺寸在样式里锁死，缩到 36rpx 仍清晰 */
+.sv-ic-img { width: 36rpx; height: 36rpx; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.sv-card-main { flex: 1; min-width: 0; }
+.sv-card-name { font-size: 29rpx; font-weight: 600; color: var(--text); }
+.sv-card-money { font-size: 22rpx; margin-top: 4rpx; }
+.sv-card-pct { flex-shrink: 0; font-size: 27rpx; font-weight: 600; }
+.sv-card-pct.ok { color: var(--green); font-size: 22rpx; }
+.sv-card-foot { display: flex; justify-content: space-between; align-items: center; }
+.sv-card-l, .sv-card-r { font-size: 20rpx; }
+.sv-card-act { display: flex; justify-content: flex-end; margin-top: 14rpx; }
+.sv-btn-sm {
+  font-size: 23rpx; font-weight: 600; color: #FFFFFF; background: var(--accent-deep);
+  border-radius: 999rpx; padding: 8rpx 32rpx;
+}
+
+/* ---------- 新建 ---------- */
+.sv-add {
+  margin: 8rpx 0 20rpx; padding: 24rpx 0; text-align: center;
+  font-size: 26rpx; color: var(--accent);
+  background: var(--panel); border: 1rpx dashed var(--line-hi); border-radius: 20rpx;
+}
+.sv-add.off { color: var(--muted); border-color: var(--line); }
+
+/* ---------- 弹层骨架 ---------- */
+.mask {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  background: var(--scrim); z-index: 900;
+}
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 901;
+  background: var(--panel); border-radius: 28rpx 28rpx 0 0;
+  /* 2026-10-30 iPhone 适配：原来固定 56rpx，在 iPhone X 以上机型会被
+   * Home Indicator 压住，最下面一行输入框点不到。
+   * 写成两行：不支持 env() 的旧基础库保留上面的 56rpx，不会因为整条
+   * 声明失效而把 padding 归零。Android 上 env() 取 0，与以前完全一致。 */
+  padding: 32rpx 32rpx 56rpx;
+  padding-bottom: calc(56rpx + env(safe-area-inset-bottom));
+  max-height: 86vh; overflow-y: auto;
+}
+.sheet-title { font-size: 30rpx; font-weight: 600; color: var(--text); margin-bottom: 24rpx; }
+
+.sh-row {
+  display: flex; align-items: center; gap: 18rpx;
+  padding: 18rpx 0; border-bottom: 1rpx solid var(--line);
+}
+.sh-k { flex: 0 0 190rpx; font-size: 25rpx; color: var(--muted); }
+.sh-in {
+  flex: 1; min-width: 0; font-size: 27rpx; color: var(--text);
+  background: transparent; text-align: right;
+}
+.sh-pick { font-size: 26rpx; color: var(--accent); }
+.sh-clear { font-size: 22rpx; color: var(--muted); padding-left: 16rpx; }
+
+.sh-tpl { display: flex; align-items: flex-start; padding: 18rpx 0; border-bottom: 1rpx solid var(--line); }
+.sh-tpl-chips { flex: 1; display: flex; flex-wrap: wrap; gap: 12rpx; }
+.sh-tpl-c {
+  font-size: 22rpx; color: var(--cyan);
+  border: 1rpx solid var(--cyan-line); border-radius: 12rpx; padding: 6rpx 16rpx;
+}
+
+.sh-more { font-size: 24rpx; color: var(--cyan); padding: 22rpx 0 6rpx; }
+.sh-dots { flex: 1; display: flex; gap: 20rpx; justify-content: flex-end; }
+.sh-dot { width: 44rpx; height: 44rpx; border-radius: 50%; opacity: 0.45; }
+.sh-dot.on { opacity: 1; box-shadow: 0 0 0 4rpx var(--line-hi); }
+
+.sh-icon { display: flex; align-items: flex-start; padding: 18rpx 0; border-bottom: 1rpx solid var(--line); }
+.sh-icons { flex: 1; display: flex; flex-wrap: wrap; gap: 10rpx; }
+.sh-ic {
+  width: 64rpx; height: 64rpx; display: flex; align-items: center; justify-content: center;
+  background: var(--panel-2); border-radius: 14rpx; border: 1rpx solid transparent;
+}
+.sh-ic.on { border-color: var(--accent); background: var(--panel); }
+/* 1.1.2 真机反馈（用户 10-28）：「图标那里应当显示真实图标」——
+ * 原来这个格子渲染的是图标名文本（piggy-bank），现在放 ic-cat-* 的 SVG 背景图。 */
+.sh-ic-i { width: 36rpx; height: 36rpx; background-repeat: no-repeat; background-position: center; background-size: 64% 64%; }
+.sh-hint { font-size: 21rpx; line-height: 1.5; color: var(--accent); padding: 0 0 14rpx 190rpx; }
+
+.sh-btns { display: flex; gap: 18rpx; margin-top: 32rpx; }
+.sh-btn { flex: 1; }
+.sh-note { font-size: 20rpx; line-height: 1.6; margin-top: 16rpx; }
+.sh-quick { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.sh-quick-b {
+  flex: 1; text-align: center; font-size: 24rpx; color: var(--text2);
+  background: var(--panel-2); border-radius: 12rpx; padding: 12rpx 0;
+}
+
+/* ---------- 详情 ---------- */
+.dt-rows { margin-top: 4rpx; }
+.dt-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16rpx 0; border-bottom: 1rpx solid var(--line);
+}
+.dt-k { font-size: 24rpx; }
+.dt-v { font-size: 25rpx; color: var(--text); font-weight: 500; }
+
+/* ---------- 达成庆祝（站内，不申请订阅消息） ---------- */
+.cel {
+  position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%);
+  z-index: 902; width: 560rpx; text-align: center;
+  background: var(--panel); border-radius: 32rpx; padding: 48rpx 40rpx;
+  box-shadow: 0 12rpx 48rpx rgba(20, 40, 80, 0.22);
+}
+.cel-ring {
+  width: 132rpx; height: 132rpx; margin: 0 auto 24rpx; border-radius: 50%;
+  background: var(--green-bg); border: 4rpx solid var(--green-line);
+  color: var(--green); font-size: 64rpx; line-height: 128rpx; font-weight: 700;
+}
+.cel-t { font-size: 32rpx; font-weight: 600; color: var(--text); }
+.cel-s { font-size: 22rpx; color: var(--muted); margin-top: 12rpx; }
+.cel-btn {
+  margin-top: 32rpx; padding: 16rpx 0; border-radius: 16rpx;
+  background: var(--accent-deep); color: #FFFFFF; font-size: 27rpx;
+}

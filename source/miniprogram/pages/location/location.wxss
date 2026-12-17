@@ -1,0 +1,7 @@
+@import "../../styles/setting-row.wxss";
+
+/* 当前位置：页头大字，进页面第一眼要看到的就是它 */
+.cur-line {
+  font-size: 40rpx; font-weight: 500; color: var(--text);
+  margin-top: 14rpx; letter-spacing: 1rpx; word-break: break-all;
+}

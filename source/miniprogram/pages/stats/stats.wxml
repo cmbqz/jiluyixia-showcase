@@ -1,0 +1,273 @@
+<view class="page-pad {{iconSkin}} {{themeClass}}">
+
+  <!-- 周期切换：胶囊分段器 -->
+  <view class="seg">
+    <view
+      wx:for="{{periods}}"
+      wx:key="key"
+      class="seg-item {{period === item.key ? 'on' : ''}}"
+      data-p="{{item.key}}"
+      bindtap="onPeriod"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- W3/P3-7：月视图月份导航（与记账页口径一致：近 12 个月 ~ 下月） -->
+  <view wx:if="{{period === 'month'}}" class="mnav">
+    <view class="marr2" bindtap="onStatMonthPrev">‹ 上月</view>
+    <view class="mnav-label">{{periodLabel}}</view>
+    <view class="marr2" bindtap="onStatMonthNext">下月 ›</view>
+  </view>
+
+  <!-- 空态：只表示"没有收支"，待办与习惯回顾照样在下面（2026-10-26 用户 E） -->
+  <view class="panel stub" wx:if="{{empty}}" bindtap="onRetry">
+    <view class="stub-title">{{calcError ? '统计算错了' : '暂无收支数据'}}</view>
+    <!-- 出错兜底（2026-10-26）：计算抛异常时不再把上一屏的旧数字留在屏幕上 -->
+    <view class="stub-note muted" wx:if="{{calcError}}">点这里重试。如果还是这样，把 Console 里以 [stats] 开头那行发我</view>
+    <block wx:else>
+      <view class="stub-note muted" wx:if="{{lastRecText}}">{{lastRecText}}，{{periodLabel}}还没有记账</view>
+      <view class="stub-note muted">去记账页记一笔，收支统计即刻呈现；待办与习惯的回顾不受影响，往下看</view>
+    </block>
+  </view>
+
+  <block wx:else>
+
+    <!-- 1.2.0 布局 B（用户 10-29 选定）：上「钱」下「事」两个分区 -->
+    <view class="blk-k">钱</view>
+
+    <!-- ① 总览：支出大字 + 环比 + 收入/结余/日均 + 预算预测
+         1.1.2：整卡可点进本周期流水——这些数就是记账页算出来的，看完数想看笔笔在哪，
+         原来只能自己退出去找。 -->
+    <view class="panel ov-grad" bindtap="goLedger">
+      <view wx:if="{{fallbackLabel}}" class="fb-tip muted">本月暂无支出 · 已回退展示 {{fallbackLabel}} 数据</view>
+      <view class="ov-label muted">{{dataLabel}}支出</view>
+      <view class="ov-exp num">
+        <text>¥{{expense}}</text>
+        <text wx:if="{{diffPct !== null}}" class="ov-badge {{diffPct > 0 ? 'up' : 'down'}}">{{prevLabel}} {{diffPct > 0 ? '↑' : '↓'}}{{diffPct}}%</text>
+      </view>
+      <view class="ov-grid">
+        <view class="ov-cell"><view class="k muted">收入</view><view class="v num green">¥{{income}}</view></view>
+        <view class="ov-cell"><view class="k muted">结余</view><view class="v num {{balance >= 0 ? 'green' : 'red'}}">¥{{balance}}</view></view>
+        <view class="ov-cell" wx:if="{{avgExpenseText}}"><view class="k muted">日均支出</view><view class="v num">{{avgExpenseText}}</view></view>
+        <view class="ov-cell" wx:if="{{avgIncomeText}}"><view class="k muted">日均收入</view><view class="v num green">{{avgIncomeText}}</view></view>
+      </view>
+      <view class="bgt" wx:if="{{period === 'month' && budget.monthly > 0}}">
+        <view class="bgt-track"><view class="bgt-fill {{budget.pct >= 100 ? 'over' : ''}}" style="width: {{budget.pct}}%;"></view></view>
+        <view class="bgt-line">
+          <text class="muted">已用 ¥{{budget.used}} / ¥{{budget.monthly}}（{{budget.pct}}%）</text>
+          <text class="{{budget.left > 0 ? 'green' : 'red'}}">剩 ¥{{budget.left}}</text>
+        </view>
+        <view class="bgt-fc muted" wx:if="{{forecast}}">
+          <text wx:if="{{forecast.over > 0}}">按当前节奏，月底将超支 <text class="red">¥{{forecast.over}}</text></text>
+          <text wx:else>按当前节奏，月底约剩 <text class="green">¥{{forecast.left}}</text></text>
+        </view>
+      </view>
+      <view class="ov-more muted">这段时间的每一笔 ›</view>
+    </view>
+
+    <!-- ② 每日柱状图：可切支出/收入/结余，日均参考线，超日均标红、今日高亮 -->
+    <view class="panel" wx:if="{{chart.show}}">
+      <view class="sec-h">
+        <view class="sec-title">{{dataLabel}}{{chartMode === 'expense' ? '支出' : (chartMode === 'income' ? '收入' : '结余')}}走势</view>
+        <view class="mini-chips">
+          <view
+            wx:for="{{chartModes}}"
+            wx:key="key"
+            class="mc {{chartMode === item.key ? 'on' : ''}}"
+            data-m="{{item.key}}"
+            bindtap="onChartMode"
+          >{{item.label}}</view>
+        </view>
+      </view>
+      <view class="bars">
+        <view class="avg-line" wx:if="{{chart.avgPct > 0}}" style="bottom: {{chart.avgPct}}%;"><text class="avg-tag">日均 ¥{{chart.avgText || ''}}</text></view>
+        <view
+          wx:for="{{chart.cells}}"
+          wx:key="idx"
+          class="bar-col {{item.hot ? 'hot' : ''}} {{item.today ? 'today' : ''}} {{item.future ? 'future' : ''}}"
+        ><view class="bar-i" style="height: {{item.pctH}}%;"></view></view>
+      </view>
+      <view class="bar-x">
+        <text wx:for="{{chart.labels}}" wx:for-index="idx" wx:key="idx">{{item}}</text>
+      </view>
+      <view class="stats3" wx:if="{{stats3}}">
+        <view class="s3">超日均<b class="red">{{stats3.hotDays}} 天</b></view>
+        <view class="s3">最贵一天<b class="red">{{stats3.topDayText}}</b></view>
+        <view class="s3">零花日<b class="green">{{stats3.zeroDays}} 天</b></view>
+      </view>
+    </view>
+
+    <!-- ③ 支出构成：环形图 + 图例联动明细 -->
+    <view class="panel">
+      <view class="sec-h">
+        <view class="sec-title">{{dataLabel}}{{pieMode === 'income' ? '收入' : '支出'}}构成</view>
+        <view class="mini-chips">
+          <view class="mc {{pieMode === 'expense' ? 'on' : ''}}" data-m="expense" bindtap="onPieMode">支出</view>
+          <view class="mc {{pieMode === 'income' ? 'on' : ''}}" data-m="income" bindtap="onPieMode">收入</view>
+        </view>
+      </view>
+      <!-- 2026-10-30 真机 V1.1 A-01：原来整个面板是 wx:if="{{byCat.length}}"，
+           切到没有数据的那一侧（只记了支出却点「收入」）时，连标题和切换按钮一起消失，
+           用户以为图坏了。现在面板常驻，只把环和明细换成一句空态说明。 -->
+      <view class="donut-empty" wx:if="{{!byCat.length}}">本期还没有{{pieMode === 'income' ? '收入' : '支出'}}记录</view>
+      <block wx:else>
+      <view class="donut-wrap">
+        <!-- 2026-10-30 A-01：原来这里是 `pieMode==='income' ? donutStyleIncome : donutStyle`，
+             但 onPieMode 只更新 donutStyle，模板却读 donutStyleIncome → 切过去拿到的是旧值。
+             统一用一个字段：load 与 onPieMode 都写 donutStyle，这里只读它。 -->
+        <view class="donut" style="{{donutStyle}}">
+          <view class="donut-hole"></view>
+          <view class="donut-c"><view class="num dc-amt {{donutAmtCls}}">{{donutAmt}}</view><view class="muted dc-k">{{pieMode === 'income' ? '总收入' : '总支出'}}</view></view>
+        </view>
+        <view class="lg">
+          <view
+            wx:for="{{byCat}}"
+            wx:key="name"
+            class="lg-row {{selCat === index ? 'sel' : ''}}"
+            data-i="{{index}}"
+            bindtap="onCatTap"
+          >
+            <view class="dot" style="background: {{item.color}};"></view>
+            <view class="lg-icon"><view class="ic-cat {{item.ic}}"></view></view>
+            <text class="lg-name">{{item.name}}</text>
+            <text class="pct num muted">{{item.pct}}%</text>
+          </view>
+        </view>
+      </view>
+      <view class="sel-detail" wx:if="{{byCat[selCat]}}">
+        <view class="sd-line">{{byCat[selCat].name}} · <text class="sd-strong">{{byCat[selCat].count}}</text> 笔 · 占比 <text class="blue sd-strong">{{byCat[selCat].pct}}%</text>（¥{{byCat[selCat].amount}}）</view>
+        <view class="sd-line muted" wx:if="{{byCat[selCat].maxText}}">最大单笔：{{byCat[selCat].maxText}} <text class="sd-strong">¥{{byCat[selCat].maxAmount}}</text></view>
+        <!-- 1.1.2-P1：这一类的明细原来没有出口，只能自己回记账页一页页翻 -->
+        <view class="sd-line"><text class="sd-link" catchtap="goCatDetail">{{byCat[selCat].name}}的每一笔都在这 →</text></view>
+      </view>
+      </block>
+    </view>
+
+    <!-- ④ 近 6 月趋势（1.2.0 用户 10-28：日/周/月都不必展示，只有年视图看半年走势才有意义） -->
+    <view class="panel" wx:if="{{trend.length && period === 'year'}}">
+      <view class="sec-h">
+        <view class="sec-title">近 6 月{{trendMode === 'income' ? '收入' : '支出'}}</view>
+        <view class="sec-h">
+        <view class="mini-chips">
+          <view class="mc {{trendMode === 'expense' ? 'on' : ''}}" data-m="expense" bindtap="onTrendMode">支出</view>
+          <view class="mc {{trendMode === 'income' ? 'on' : ''}}" data-m="income" bindtap="onTrendMode">收入</view>
+        </view>
+        <text class="muted cnt-tip" bindtap="goLedger">去记账 →</text>
+        </view>
+      </view>
+      <view class="trend-row">
+        <view class="trend-col" wx:for="{{trend}}" wx:key="label">
+          <view class="trend-bar-wrap"><view class="trend-bar" style="height: {{trendMode === 'income' ? item.pctHI : item.pctH}}rpx;"></view></view>
+          <text class="trend-label muted">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ④b 逐日报表（W-9 公共改造包，对标参考5：日期 × 支出/收入/结余，只列有发生的日子） -->
+    <view class="panel" wx:if="{{reportRows.length}}">
+      <view class="sec-h">
+        <view class="sec-title">报表统计</view>
+        <text class="muted cnt-tip">点某天看当天明细 ›</text>
+      </view>
+      <view class="rp-row rp-head muted">
+        <text class="rp-date">日期</text><text class="rp-num">支出</text><text class="rp-num">收入</text><text class="rp-num">结余</text>
+      </view>
+      <view class="rp-row num" wx:for="{{reportRows}}" wx:key="label" bindtap="goDayDetail" data-date="{{item.date}}" hover-class="rp-row-on">
+        <text class="rp-date">{{item.label}}</text>
+        <text class="rp-num {{item.expense > 0 ? 'red' : ''}}">{{item.expense > 0 ? item.expense : "—"}}</text>
+        <text class="rp-num {{item.income > 0 ? 'green' : ''}}">{{item.income > 0 ? item.income : "—"}}</text>
+        <text class="rp-num {{item.balance >= 0 ? 'green' : 'red'}}">{{item.balance}}</text>
+      </view>
+    </view>
+
+  </block>
+
+    <!-- 1.2.0 布局 B：「事」分区（不受空态影响，待办/习惯/攒钱照常在） -->
+    <view class="blk-k">事</view>
+
+    <!-- ⑤ 待办回顾（1.2.0 用户 10-28）：原来四个周期都显示「累计」，切 tab 数字不变。
+         现在按「计划日落在本周期内」统计——日就是今天该做的，周就是本周。
+         与习惯回顾分工：这里看「该办的事办了多少」，那里看「该打卡的日子打了多少」。
+         布局 B：只留本周期三格 + 分布柱，累计数点「详情」进全部待办看 -->
+    <view class="panel" bindtap="goTasks">
+      <view class="sec-h">
+        <view class="sec-title">待办 · {{periodLabel}}</view>
+        <text class="muted cnt-tip">详情 ›</text>
+      </view>
+      <view class="tr-stats">
+        <view class="s3">{{periodLabel}}该做<b>{{todo.scoped}} 件</b></view>
+        <view class="s3" wx:if="{{todo.scoped > 0}}">已办结<b class="green">{{todo.scopedDone}} 件</b></view>
+        <view class="s3" wx:else>这段时间<b>没有</b></view>
+        <view class="s3" wx:if="{{todo.scopedRate !== null}}">完成率<b class="blue">{{todo.scopedRate}}%</b></view>
+        <view class="s3" wx:else>完成率<b class="muted">—</b></view>
+      </view>
+      <block wx:if="{{todoBuckets && todoBuckets.items.length}}">
+        <view class="tr-cap muted">{{todoBuckets.cap}}</view>
+        <view class="trend-row tr7">
+          <view class="trend-col" wx:for="{{todoBuckets.items}}" wx:key="label">
+            <view class="trend-bar-wrap"><view class="trend-bar tr7-bar" style="height: {{item.pctH}}%;"></view></view>
+            <text class="trend-label muted">{{item.label}}</text>
+            <text class="tr-count muted" wx:if="{{item.count > 0}}">{{item.count}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- ⑥ 习惯回顾 + ⑦ 攒钱进度（布局 B）：都有就半宽并排——它们本来只有两三个数，
+         占整行是浪费；缺哪张就另一张回退整行（老版式），空则整块不渲染。
+         细节（应打卡明细、最稳习惯、各目标进度条）都点「详情」进各自页面看 -->
+    <block wx:if="{{habit.hasAny && saving.hasAny}}">
+      <view class="half-row">
+        <view class="panel half" bindtap="goHabits">
+          <view class="sec-h"><view class="sec-title">习惯 · {{periodLabel}}</view></view>
+          <view class="hc-big num green">{{habit.checkins}}<text class="hc-unit"> 次</text></view>
+          <view class="hc-line muted">完成率 {{habit.rate}}% · 连击 {{habit.maxStreak}} 天</view>
+          <view class="hc-more muted">详情 ›</view>
+        </view>
+        <view class="panel half" bindtap="goSaving">
+          <view class="sec-h"><view class="sec-title">攒钱</view></view>
+          <view class="hc-big num green">¥{{saving.savedText}}</view>
+          <view class="hc-bar"><view class="hc-bar-in" style="width: {{saving.pct}}%;"></view></view>
+          <view class="hc-line muted">目标 ¥{{saving.targetText}} · 已攒 {{saving.pct}}%</view>
+          <view class="hc-more muted">详情 ›</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="panel" wx:elif="{{habit.hasAny}}" bindtap="goHabits">
+      <view class="sec-h">
+        <view class="sec-title">习惯 · {{periodLabel}}</view>
+        <text class="muted cnt-tip">详情 ›</text>
+      </view>
+      <view class="tr-stats">
+        <view class="s3">打卡<b class="green">{{habit.checkins}} 次</b></view>
+        <view class="s3">完成率<b class="blue">{{habit.rate}}%</b></view>
+        <view class="s3">最长连击<b>{{habit.maxStreak}} 天</b></view>
+      </view>
+      <!-- 「次」而不是「天」：日视图下「今日该做 2 天」读不通，今日=2 个习惯各该打一次 -->
+      <view class="tr-cap muted">{{periodLabel}}应打卡 {{habit.dueDays}} 次，实际 {{habit.doneDays}} 次</view>
+      <view class="tr-cap muted" wx:if="{{habit.bestName}}">目前最稳的是「{{habit.bestName}}」</view>
+    </view>
+
+    <view class="panel" wx:elif="{{saving.hasAny}}" bindtap="goSaving">
+      <view class="sec-h">
+        <view class="sec-title">攒钱进度</view>
+        <text class="muted cnt-tip">详情 ›</text>
+      </view>
+      <view class="tr-stats">
+        <view class="s3">已攒<b class="green">¥{{saving.savedText}}</b></view>
+        <view class="s3">目标<b>¥{{saving.targetText}}</b></view>
+        <view class="s3">总进度<b class="blue">{{saving.pct}}%</b></view>
+      </view>
+      <view class="sv-total"><view class="sv-total-in" style="width: {{saving.pct}}%;"></view></view>
+      <view wx:for="{{saving.rows}}" wx:key="id" class="sv-row">
+        <view class="sv-row-h">
+          <text class="sv-name">{{item.name}}</text>
+          <text wx:if="{{item.done}}" class="sv-done">已达成</text>
+          <text wx:elif="{{item.daysText}}" class="sv-day muted">{{item.daysText}}</text>
+        </view>
+        <view class="sv-bar"><view class="sv-bar-in sv-{{item.color}}" style="width: {{item.pct}}%;"></view></view>
+        <text class="sv-num muted">¥{{item.savedText}} / ¥{{item.targetText}}</text>
+      </view>
+    </view>
+
+</view>

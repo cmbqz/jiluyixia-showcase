@@ -1,0 +1,38 @@
+<view class="page-pad {{themeClass}}">
+
+  <view class="panel">
+    <view class="set-row" bindtap="goLocation">
+      <text class="set-name">位置</text>
+      <text class="set-arrow">›</text>
+    </view>
+    <view class="set-row" bindtap="goData">
+      <text class="set-name">数据管理</text>
+      <text class="set-arrow">›</text>
+    </view>
+    <view class="set-row" bindtap="goSystem">
+      <text class="set-name">系统设置</text>
+      <text class="set-arrow">›</text>
+    </view>
+    <view class="set-row" bindtap="goTheme">
+      <text class="set-name">主题</text>
+      <text class="set-arrow">›</text>
+    </view>
+    <view class="set-row" bindtap="goIcons">
+      <text class="set-name">图库</text>
+      <text class="set-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="set-row" bindtap="onParseDiag">
+      <text class="set-name">解析诊断</text>
+      <text class="set-ver">{{diagCount}}</text>
+      <text class="set-arrow">›</text>
+    </view>
+    <view class="set-row" bindtap="onAbout">
+      <text class="set-name">关于</text>
+      <text class="set-arrow">›</text>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,132 @@
+@import "wxss/icons.wxss";
+@import "wxss/caticons.wxss";
+@import "wxss/caticons-line.wxss";
+/* ============================================================
+ * 设计系统（唯一色源）：亮色蓝白版（2026-10-02 用户选型）
+ * 原则：一屏一个重点 · 统一圆角/间距 · 无光效堆砌
+ * 页面禁止自定义色值，一律使用 var(--*)
+ * ============================================================ */
+page {
+  /* 色板（蓝白亮色） */
+  --bg: #F2F6FC;             /* 页面底：浅蓝白 */
+  --panel: #FFFFFF;          /* 卡片：白 */
+  --panel-2: #EAF1FA;        /* 卡片内嵌层/输入框：浅蓝灰 */
+  --line: rgba(30, 70, 140, 0.14);      /* 常规描边 */
+  --line-hi: rgba(59, 124, 246, 0.32);  /* 强调描边 */
+  --text: #17253F;           /* 主文字：墨蓝 */
+  --text2: #3E5170;          /* 次文字 */
+  --muted: #8593AC;          /* 弱文字 */
+  --accent: #3B7CF6;         /* 主色（蓝） */
+  --accent-deep: #2A63D9;    /* 主色深（按钮底） */
+  --cyan: #2E9BD6;           /* 信息蓝 */
+  --gold: #D89428;           /* 金币/今天 */
+  --red: #E15D6E;            /* 支出 */
+  --green: #2FA872;          /* 收入 */
+
+  /* 语义半透明（浅底上的填充/描边，随主色值统一管理） */
+  --red-bg: rgba(225, 93, 110, 0.10);
+  --red-line: rgba(225, 93, 110, 0.45);
+  --green-bg: rgba(47, 168, 114, 0.12);
+  --green-line: rgba(47, 168, 114, 0.45);
+  --gold-line: rgba(216, 148, 40, 0.45);
+  --gold-bg: rgba(216, 148, 40, 0.10);
+  --cyan-bg: rgba(46, 155, 214, 0.10);
+  --cyan-line: rgba(46, 155, 214, 0.35);
+  --scrim: rgba(15, 25, 45, 0.5);       /* 弹层遮罩（亮色主题仍用深遮罩保对比） */
+
+  background: var(--bg);
+  color: var(--text2);
+  font-size: 28rpx;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+}
+
+/* ============================================================
+ * 星夜观星（暗色主题，2026-10-30 用户选型）
+ * 机制与图标皮肤同构：**页面根节点挂 .th-night，只覆盖变量**。
+ * CSS 变量天然继承，所以一套覆盖块就换掉整页配色，页面里一行 if 都不用写。
+ * 前提是页面里不再出现硬编码色值——本轮已把结构色全部收进变量。
+ *
+ * 三点设计取舍：
+ *   ① 底不用纯黑（#000），用带蓝的近黑 #0A1018：夜间纯黑会把卡片边缘「吃掉」，
+ *      层次全靠亮线，看久了发闷；
+ *   ② 强调色整体提亮一档（#3B7CF6 → #4E8CF8），暗底上原色偏闷、按不动的感觉；
+ *   ③ 语义色（红/绿/金）全部提亮并保留半透明填充，账目正负在暗底上仍一眼分得清。
+ * ============================================================ */
+.th-night {
+  --bg: #0A1018;             /* 页面底：带蓝的近黑 */
+  --panel: #141D2B;          /* 卡片 */
+  --panel-2: #1C2738;        /* 卡片内嵌层/输入框 */
+  --line: rgba(120, 165, 235, 0.18);
+  --line-hi: rgba(90, 150, 255, 0.45);
+  --text: #E8EFF9;           /* 主文字：微冷的白 */
+  --text2: #B7C4D8;
+  --muted: #7C8BA3;
+  --accent: #4E8CF8;
+  --accent-deep: #3A73E0;
+  --cyan: #4FB3E8;
+  --gold: #E2AB45;
+  --red: #F07A88;            /* 支出 */
+  --green: #43C08A;          /* 收入 */
+
+  --red-bg: rgba(240, 122, 136, 0.16);
+  --red-line: rgba(240, 122, 136, 0.50);
+  --green-bg: rgba(67, 192, 138, 0.16);
+  --green-line: rgba(67, 192, 138, 0.50);
+  --gold-line: rgba(226, 171, 69, 0.50);
+  --gold-bg: rgba(226, 171, 69, 0.16);
+  --cyan-bg: rgba(79, 179, 232, 0.16);
+  --cyan-line: rgba(79, 179, 232, 0.42);
+  --scrim: rgba(0, 0, 0, 0.66);
+
+  /* page 元素的底色拿不到（改不了它的 class），所以根节点自己铺满一屏 */
+  background: var(--bg);
+  color: var(--text2);
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+/* 卡片在暗底上靠描边分层，投影没意义 */
+.th-night .panel { box-shadow: none; }
+
+/* 通用卡片：白卡 + 细描边 + 微投影（立体感来自层次，不靠光效） */
+.panel {
+  background: var(--panel);
+  border: 1rpx solid var(--line);
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(30, 70, 140, 0.06);
+}
+.sec-title {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 30rpx; color: var(--text); font-weight: 600; margin-bottom: 20rpx;
+}
+.page-pad { padding: 24rpx 32rpx 60rpx; }
+.muted { color: var(--muted); }
+.ph { color: var(--muted); }
+.empty { font-size: 26rpx; text-align: center; padding: 32rpx 0; color: var(--muted); }
+.tip { font-size: 20rpx; color: var(--muted); margin-top: 14rpx; }
+
+/* 数据来源与免责声明（2026-10-25 用户）：天气来自公开气象服务，
+   仅供参考。字号刻意压到 19rpx、居中、低对比，不参与信息层级也不抢眼。 */
+.src-note {
+  font-size: 19rpx; line-height: 1.7; color: var(--muted);
+  text-align: center; padding: 24rpx 40rpx 8rpx; opacity: 0.85;
+}
+
+/* 通用按钮 */
+.btn-main {
+  background: var(--accent-deep); color: #FFFFFF; font-weight: 500;
+  text-align: center; border-radius: 16rpx; padding: 16rpx 0; font-size: 26rpx;
+}
+.btn-ghost {
+  background: transparent; border: 1rpx solid var(--line-hi); color: var(--text2);
+  text-align: center; border-radius: 16rpx; padding: 15rpx 0; font-size: 26rpx;
+}
+.chip {
+  font-size: 22rpx; color: var(--cyan); border: 1rpx solid var(--cyan-line);
+  border-radius: 12rpx; padding: 4rpx 14rpx; flex-shrink: 0;
+}
+
+/* P3-3 修正：跨页共用小字提示（sec-title 右侧），原仅 ledger.wxss 定义，
+ * 页面级 wxss 不跨页级联 → 提为全局 */
+.cnt-tip { font-size: 20rpx; font-weight: 400; margin-left: 12rpx; }

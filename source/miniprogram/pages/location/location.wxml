@@ -1,0 +1,46 @@
+<view class="page-pad {{themeClass}}">
+
+  <!-- 当前生效的位置：进页面第一眼要看到的，其次是改 -->
+  <view class="panel">
+    <view class="sec-title">当前位置</view>
+    <view class="cur-line">{{current}}</view>
+    <view wx:if="{{stationHint}}" class="tip muted">{{stationHint}}</view>
+  </view>
+
+  <view class="panel">
+    <view class="sec-title">从列表里选（省 → 市 → 区县）</view>
+
+    <picker mode="multiSelector" range="{{range}}" value="{{idx}}"
+      bindcolumnchange="onCol" bindchange="onPick" disabled="{{loading}}">
+      <view class="set-row">
+        <view class="set-main">
+          <view class="set-name">省 / 市 / 区县</view>
+          <view class="set-sub">{{loading ? "正在加载…" : (picked || "点这里选择")}}</view>
+        </view>
+        <text class="set-arrow">›</text>
+      </view>
+    </picker>
+
+    <view wx:if="{{err}}" class="tip">{{err}}</view>
+    <view wx:else class="tip muted">选完点确定就自动保存，不用再点下面的按钮；区县没有独立气象站时会自动用所属市的数据，上面会写明</view>
+  </view>
+
+  <view class="panel">
+    <view class="sec-title">或者直接输入</view>
+    <view class="set-row">
+      <view class="set-main">
+        <view class="set-name">城市名</view>
+        <view class="set-sub">知道名字就打字，比翻列表快</view>
+      </view>
+      <input class="set-input" value="{{manual}}" bindinput="onManual"
+        placeholder="如 广州" placeholder-class="muted" confirm-type="done" bindconfirm="onSave" />
+    </view>
+    <view class="tip muted">这一栏是给"列表里翻不到"的情况用的；输入后点下面的保存按钮生效</view>
+  </view>
+
+  <view class="set-btn" hover-class="set-btn-hover" bindtap="onSave">保存位置</view>
+
+  <!-- 数据来源与免责（2026-10-25 用户）：这一页直接展示取数站点，更要说清来源 -->
+  <view class="src-note muted">天气数据来自中央气象台（nmc.cn）等公开来源，仅供参考，请以官方发布为准</view>
+
+</view>

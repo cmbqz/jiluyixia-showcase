@@ -1,0 +1,183 @@
+<view class="page-pad {{themeClass}}">
+
+  <!-- W11e-P1：续订提示条（一次性订阅每天一票，点一下补今天的票；TAP 合法链路。
+       R2：accept 档（「总是允许」用户）点击不弹窗静默续票，文案更轻 -->
+  <view wx:if="{{renewHint}}" class="renew-bar" bindtap="onRenewTap">
+    <text class="renew-text">{{renewAccepted ? '已开「总是允许」：点一下即静默续订明早推送' : '今晨的推送已用掉订阅额度，点此续订明早 ' + pushTime + ' 推送'}}</text>
+    <text class="renew-btn">去续订</text>
+  </view>
+
+  <!-- 报头：报名 + 境界徽标 + 天气角标（点换城市） -->
+  <view class="head">
+    <view class="head-top">
+      <view class="masthead">
+        <text class="mast-name">晨间快报</text>
+        <text class="realm-chip">{{host}} · Lv.{{level}} {{realm}}</text>
+      </view>
+      <view class="share-btn" bindtap="onShareTap">分享</view>
+      <view class="weather-badge" bindtap="onCityChange">
+        <block wx:if="{{weather}}">
+          <text class="wb-temp">{{weather.current.temperature_2m !== null ? weather.current.temperature_2m : '--'}}℃</text>
+          <text class="wb-text">{{weather.city}}</text>
+        </block>
+        <text wx:elif="{{weatherLoading}}" class="wb-text muted">天气…</text>
+        <text wx:else class="wb-text muted">{{city}} · 点设置</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- W19-R5：分享四选面板（①好友 ③复制文字 ④系统面板；长图第二批） -->
+  <view class="share-mask" wx:if="{{shareSheet}}" bindtap="onShareCancel"></view>
+  <view class="share-sheet" wx:if="{{shareSheet}}">
+    <view class="share-title muted">分享今日晨记</view>
+    <button class="share-opt" open-type="share" bindtap="onShareClose">
+      <text class="share-opt-name">发给好友</text>
+      <text class="share-opt-sub muted">微信卡片直达晨记页</text>
+    </button>
+    <view class="share-opt" bindtap="onShareCopy">
+      <text class="share-opt-name">复制文字</text>
+      <text class="share-opt-sub muted">纯文本晨记，粘贴到任何地方</text>
+    </view>
+    <view class="share-opt" bindtap="onShareMore">
+      <text class="share-opt-name">更多</text>
+      <text class="share-opt-sub muted">收藏 / 朋友圈等系统入口</text>
+    </view>
+    <view class="share-opt" bindtap="onShareImage">
+      <text class="share-opt-name">晨记长图</text>
+      <text class="share-opt-sub muted">生成精美长图，保存相册/发朋友圈</text>
+    </view>
+    <view class="share-cancel" bindtap="onShareCancel">取消</view>
+  </view>
+
+  <!-- 头版：昨日消费结论大标题 + 副题一行 + 三栏分版（账 / 事 / 提醒） -->
+  <view class="panel front">
+    <view class="head-date muted">{{dateText}}</view>
+    <view class="hl">{{headTitle}}</view>
+    <view class="hl-sub muted" wx:if="{{headSub}}">{{headSub}}</view>
+    <view class="np-cols">
+      <view class="np-col">
+        <view class="np-h">昨日 · 账</view>
+        <view class="np-i">{{colAcc1}}</view>
+        <view class="np-s muted" wx:if="{{colAccS1}}">{{colAccS1}}</view>
+        <block wx:if="{{colAcc2}}">
+          <view class="np-i">{{colAcc2}}</view>
+          <view class="np-s muted" wx:if="{{colAccS2}}">{{colAccS2}}</view>
+        </block>
+      </view>
+      <view class="np-col">
+        <view class="np-h">昨日 · 事</view>
+        <view class="np-i">{{colThing1}}</view>
+        <view class="np-s muted" wx:if="{{colThingS1}}">{{colThingS1}}</view>
+      </view>
+      <view class="np-col">
+        <view class="np-h">今日 · 提醒</view>
+        <view class="np-i">{{colRem1}}</view>
+        <view class="np-s muted" wx:if="{{colRemS1}}">{{colRemS1}}</view>
+        <view class="np-i" wx:if="{{colRem2}}">{{colRem2}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日日程（W12：有日程表且今天有安排才显示，点行进日程页） -->
+  <view class="panel" wx:if="{{schedBrief}}" bindtap="goSchedule">
+    <view class="sec-head">
+      <view class="sec-title">今日日程</view>
+      <text class="muted">共 {{schedBrief.all}} 节 · {{schedBrief.name}} ›</text>
+    </view>
+    <view class="sched-row" wx:for="{{schedBrief.items}}" wx:key="index">
+      <text class="sr-time">{{item.time}}</text>
+      <text class="sr-text">{{item.text}}</text>
+    </view>
+  </view>
+
+  <!-- 今日要事：可勾办列表 -->
+  <view class="panel">
+    <view class="sec-head">
+      <view class="sec-title">今日要事</view>
+      <text class="muted todo-count" wx:if="{{todoAll > 0}}">{{todoDone}}/{{todoAll}}</text>
+    </view>
+    <view wx:if="{{!todos.length}}" class="empty muted">
+      {{todoAll > 0 ? '今日要事俱已办结，甚好' : '今日无事缠身，宜自定一二目标'}}
+    </view>
+    <view
+      wx:for="{{todos}}"
+      wx:key="id"
+      class="todo-row"
+      data-id="{{item.id}}"
+      bindtap="onTodoTap"
+    >
+      <view class="todo-dot"></view>
+      <view class="todo-mid">
+        <view class="todo-text">{{item.text}}</view>
+        <view class="todo-meta muted" wx:if="{{item.time || item.repeatText}}">
+          {{item.time || ''}}{{item.time && item.repeatText ? ' · ' : ''}}{{item.repeatText || ''}}
+        </view>
+      </view>
+      <text class="todo-tag muted">{{item.isLoop ? '循环' : '今日'}}</text>
+    </view>
+    <view class="more muted" wx:if="{{todoMore > 0}}" bindtap="goTasks">还有 {{todoMore}} 件 →</view>
+  </view>
+
+  <!-- 本月概览 -->
+  <view class="panel" bindtap="goStats">
+    <view class="sec-head">
+      <view class="sec-title">本月概览</view>
+      <text class="muted">详情 →</text>
+    </view>
+    <view class="acc-row">
+      <view class="acc-cell"><text class="muted">支出</text><text class="acc-num">¥{{month.expense}}</text></view>
+      <view class="acc-cell" wx:if="{{month.left !== null}}">
+        <text class="muted">预算剩</text><text class="{{month.left > 0 ? 'green' : 'red'}} acc-num">¥{{month.left}}</text>
+      </view>
+    </view>
+    <view class="bar big" wx:if="{{month.budget > 0}}">
+      <view class="bar-inner {{month.pct >= 100 ? 'over' : ''}}" style="width: {{month.pct}}%;"></view>
+    </view>
+  </view>
+
+  <!-- 推送设置：主开关 + 内容自选（默认全开，可逐项取消） -->
+  <view class="panel">
+    <view class="sec-head">
+      <view class="sec-title">推送设置</view>
+      <text class="muted">{{pushSubscribing ? '开启中…' : (pushEnabled ? '每天 ' + pushTime + ' 推送' : '未开启')}}</text>
+    </view>
+
+    <view class="push-row" bindtap="onTogglePush">
+      <view class="push-main">
+        <view class="push-title">晨记推送到微信</view>
+        <view class="push-sub muted">开启后每天 {{pushTime}} 收到晨记摘要</view>
+      </view>
+      <switch checked="{{pushEnabled}}" disabled="{{pushSubscribing}}" color="#3B7CF6"/>
+    </view>
+
+    <view class="push-opts" wx:if="{{pushEnabled}}">
+      <view class="sync-fail" wx:if="{{syncFail}}">数据同步失败，明早推送可能不是最新内容；恢复网络后打开本页会自动重试</view>
+      <picker mode="time" value="{{pushTime}}" bindchange="onPushTimeChange">
+        <view class="push-opt">
+          <text class="push-opt-name">推送时间</text>
+          <text class="push-time-v">{{pushTime}}</text>
+        </view>
+      </picker>
+      <view class="push-opts-title muted">推送内容（默认全开，点按取消）</view>
+      <view
+        wx:for="{{pushContents}}"
+        wx:key="key"
+        class="push-opt"
+        data-key="{{item.key}}"
+        bindtap="onToggleOpt"
+      >
+        <text class="push-opt-name">{{item.name}}</text>
+        <switch checked="{{pushOpts[item.key]}}" color="#3B7CF6"/>
+      </view>
+      <view class="push-tip muted">小提示：每天回来点开一次晨记，第二天的推送才会继续</view>
+    </view>
+  </view>
+
+  <!-- 数据来源与免责（2026-10-25 用户）：天气来自公开气象服务，仅供参考 -->
+  <view class="src-note muted">天气数据来自中央气象台（nmc.cn）等公开来源，仅供参考，请以官方发布为准</view>
+
+</view>
+
+<!-- W19-R5-b②：晨记长图画布（离屏，仅生成时使用） -->
+<canvas type="2d" id="shareCanvas" class="share-canvas"></canvas>
+

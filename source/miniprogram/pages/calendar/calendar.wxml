@@ -1,0 +1,68 @@
+<view class="page-pad {{iconSkin}} {{themeClass}}">
+
+  <!-- 月历 -->
+  <view class="panel">
+    <view class="cal-head">
+      <view class="nav-btn" bindtap="onPrevMonth">‹</view>
+      <view class="ym">{{ymLabel}}</view>
+      <view class="nav-btn" bindtap="onNextMonth">›</view>
+    </view>
+    <view class="week-head">
+      <view wx:for="{{weekHead}}" wx:key="*this" class="wh">{{item}}</view>
+    </view>
+    <view wx:for="{{weeks}}" wx:key="index" class="cal-row">
+      <view wx:for="{{item}}" wx:for-item="cell" wx:key="key"
+        class="cell {{cell.blank ? 'blank' : ''}} {{cell.key === selKey ? 'sel' : ''}} {{cell.isToday ? 'today' : ''}}"
+        bindtap="onDayTap" data-key="{{cell.key}}">
+        <view class="day-num">{{cell.day}}</view>
+        <view class="dots" wx:if="{{cell.hasE || cell.hasI || cell.hasT}}">
+          <view wx:if="{{cell.hasE}}" class="dot e"></view>
+          <view wx:if="{{cell.hasI}}" class="dot i"></view>
+          <view wx:if="{{cell.hasT}}" class="dot t"></view>
+        </view>
+      </view>
+    </view>
+    <view class="legend muted">
+      <text><view class="dot e lg"></view>支出</text>
+      <text><view class="dot i lg"></view>收入</text>
+      <text><view class="dot t lg"></view>待办</text>
+    </view>
+  </view>
+
+  <!-- 当天详情 -->
+  <view class="panel" wx:if="{{selKey}}">
+    <view class="sec-h">
+      <view class="sec-title">{{selLabel}} · 账本与待办</view>
+      <!-- 1.1.2-P1：这一天的账在这里只能看，改/补都得回记账页，给个直达 -->
+      <text class="muted cnt-tip" bindtap="goDayLedger">去记账 ›</text>
+    </view>
+
+    <view class="day-sum">
+      <view class="sum-item"><text class="muted">收入</text><text class="v in">+¥{{dayIncome}}</text></view>
+      <view class="sum-item"><text class="muted">支出</text><text class="v out">-¥{{dayExpense}}</text></view>
+      <view class="sum-item"><text class="muted">待办</text><text class="v">{{dayTasks.length}} 项</text></view>
+    </view>
+
+    <view wx:if="{{!dayBills.length && !dayTasks.length}}" class="empty muted">这一天没有账单和待办</view>
+
+    <view wx:for="{{dayBills}}" wx:key="id" class="bill-row" bindlongpress="onBillDelete" data-id="{{item.id}}">
+      <view class="bill-icon"><view class="ic-cat {{item.ic}}"></view></view>
+      <view class="bill-main">
+        <view class="bill-cat">{{item.name}}</view>
+        <view class="bill-text muted">{{item.text}}</view>
+      </view>
+      <view class="bill-amt {{item.income ? 'in' : 'out'}}">{{item.income ? "+" : "-"}}¥{{item.amount}}</view>
+    </view>
+
+    <view wx:for="{{dayTasks}}" wx:key="id" class="task-row">
+      <view class="check {{item.done ? 'done' : ''}}">{{item.done ? "✓" : ""}}</view>
+      <view class="task-main">
+        <view class="task-text {{item.done ? 'strike' : ''}}">{{item.text}}</view>
+        <view class="task-sub muted">{{item.sub}}</view>
+      </view>
+    </view>
+
+    <view class="tip muted" wx:if="{{dayBills.length}}">长按账单可删除</view>
+  </view>
+
+</view>

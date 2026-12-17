@@ -1,0 +1,580 @@
+/* 记账页样式（2026-10-04 简洁版改版：首页两板块+四按钮+今日卡，子视图点进去） */
+/* ═══════════ 视图切换动画（子页右滑入场） ═══════════ */
+.view-anim { animation: view-in 0.22s ease; }
+@keyframes view-in {
+  from { opacity: 0; transform: translateX(28rpx); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ═══════════ 首页 ═══════════ */
+.home-top { display: flex; align-items: baseline; padding: 24rpx 8rpx 0; }
+.home-title { font-size: 36rpx; font-weight: 600; color: var(--text); }
+.home-month { font-size: 22rpx; margin-left: auto; }
+
+/* 总板块卡（可点进子页） */
+.blk { position: relative; }
+.blk-hero { margin-top: 20rpx; }
+.blk-go {
+  position: absolute; right: 28rpx; top: 24rpx;
+  font-size: 22rpx; color: var(--accent);
+}
+.blk-head { display: flex; justify-content: space-between; align-items: baseline; }
+.blk-pct { font-size: 22rpx; }
+.home-bal { font-size: 60rpx; font-weight: 700; color: var(--text); margin: 12rpx 0 14rpx; }
+.home-bal .rmb { font-size: 28rpx; font-weight: 600; color: var(--muted); margin-right: 6rpx; }
+.home-io { display: flex; gap: 44rpx; font-size: 24rpx; }
+.home-io .io-num { font-size: 28rpx; font-weight: 600; margin-left: 8rpx; }
+.v-expense { color: var(--red); }
+.v-income { color: var(--green); }
+
+/* ═══════════ 四按钮宫格 ═══════════ */
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20rpx; margin-top: 20rpx; }
+.gbtn {
+  display: flex; align-items: center; gap: 20rpx;
+  background: var(--panel); border: 1rpx solid var(--line);
+  border-radius: 20rpx; padding: 22rpx 24rpx;
+}
+.gbtn-q { border-color: var(--line-hi); }
+.gbtn-ic {
+  width: 76rpx; height: 76rpx; border-radius: 20rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 36rpx;
+}
+.gbtn-rec { background: var(--red-bg); }
+.gbtn-quick { background: var(--panel-2); color: var(--accent); font-size: 32rpx; }
+.gbtn-bud { background: var(--green-bg); }
+.gbtn-set { background: var(--bg); }
+.gbtn-name { font-size: 27rpx; font-weight: 600; color: var(--text); }
+.gbtn-sub { font-size: 20rpx; margin-top: 4rpx; }
+
+/* ═══════════ 子视图导航条 ═══════════ */
+.nav-bar { display: flex; align-items: center; gap: 16rpx; padding: 24rpx 8rpx 4rpx; }
+.nav-back {
+  width: 56rpx; height: 56rpx; border-radius: 16rpx;
+  background: var(--panel); border: 1rpx solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30rpx; color: var(--text);
+}
+.nav-title { font-size: 32rpx; font-weight: 600; color: var(--text); }
+.nav-link { margin-left: auto; font-size: 24rpx; color: var(--accent); }
+
+/* ═══════════ 预算 ═══════════ */
+.sum-label { font-size: 22rpx; margin-bottom: 6rpx; }
+.budget-bar {
+  margin-top: 20rpx; height: 14rpx; border-radius: 7rpx;
+  background: var(--bg); border: 1rpx solid var(--line-hi); overflow: hidden;
+}
+.budget-inner { height: 100%; background: var(--accent); }
+.budget-inner.warn { background: var(--gold); }
+.budget-text { font-size: 22rpx; margin-top: 8rpx; text-align: center; }
+.brow { display: flex; align-items: center; gap: 16rpx; padding: 16rpx 0; border-bottom: 1rpx solid var(--panel-2); }
+.brow-main { flex: 1; min-width: 0; }
+.brow-name { font-size: 26rpx; color: var(--text2); }
+.brow-meter { margin-top: 8rpx; margin-bottom: 0; }
+.brow-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8rpx; }
+.brow-spent { font-size: 24rpx; font-weight: 600; color: var(--text); }
+
+/* ═══════════ 今日记账卡 ═══════════ */
+.bill-ic {
+  width: 64rpx; height: 64rpx; border-radius: 18rpx; flex-shrink: 0;
+  background: var(--bg); display: flex; align-items: center; justify-content: center;
+  font-size: 30rpx;
+}
+
+/* ═══════════ 快记 ═══════════ */
+.quick-row { display: flex; gap: 16rpx; }
+.quick-input {
+  flex: 1; background: var(--bg); border: 1rpx solid var(--line-hi);
+  border-radius: 14rpx; padding: 14rpx 22rpx; font-size: 26rpx; color: var(--text2);
+}
+.quick-btn {
+  width: 120rpx; border-radius: 14rpx; background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26rpx; font-weight: 600; color: #ffffff;
+}
+.ph { color: var(--muted); }
+
+/* 预览 */
+.previews { margin-top: 20rpx; border-top: 1rpx dashed var(--line-hi); padding-top: 16rpx; }
+.pre-title { font-size: 22rpx; margin-bottom: 12rpx; }
+.pre-item { display: flex; align-items: center; gap: 16rpx; padding: 10rpx 0; }
+.pre-tag {
+  flex-shrink: 0; font-size: 20rpx; border-radius: 8rpx; padding: 4rpx 12rpx;
+  background: var(--bg); border: 1rpx solid var(--line-hi); color: var(--muted);
+}
+.pre-tag.t-expense { color: var(--red); border-color: var(--red-line); }
+.pre-tag.t-income  { color: var(--green); border-color: var(--green); }
+.pre-tag.t-todo    { color: var(--gold); border-color: var(--gold-line); }
+.pre-main { flex: 1; min-width: 0; }
+.pre-text { font-size: 26rpx; color: var(--text2); }
+.pre-sub { font-size: 20rpx; margin-top: 2rpx; }
+.pre-amount { font-size: 26rpx; color: var(--text); }
+.pre-actions { display: flex; gap: 16rpx; margin-top: 16rpx; }
+.btn-main {
+  flex: 1; text-align: center; padding: 14rpx 0; border-radius: 14rpx;
+  background: var(--line-hi); color: var(--text); font-size: 26rpx; font-weight: 500;
+}
+.btn-ghost {
+  flex: 1; text-align: center; padding: 14rpx 0; border-radius: 14rpx;
+  background: var(--bg); border: 1rpx solid var(--line-hi); color: var(--muted); font-size: 26rpx;
+}
+
+/* ═══════════ 表单 ═══════════ */
+.ftype-row { display: flex; gap: 16rpx; margin-bottom: 20rpx; }
+.ftype {
+  flex: 1; text-align: center; padding: 12rpx 0; border-radius: 12rpx;
+  font-size: 26rpx; color: var(--muted); background: var(--bg); border: 1rpx solid var(--line-hi);
+}
+.ftype.on-expense { color: var(--red); border-color: var(--red-line); background: var(--red-bg); }
+.ftype.on-income  { color: var(--green); border-color: var(--green-line); background: var(--green-bg); }
+.cat-grid { display: flex; flex-wrap: wrap; gap: 12rpx; margin-bottom: 20rpx; }
+.cat-cell {
+  width: 138rpx; text-align: center; padding: 12rpx 0; border-radius: 12rpx;
+  background: var(--bg); border: 1rpx solid var(--line-hi);
+}
+.cat-cell.on { border-color: var(--accent); background: var(--panel-2);  }
+.cat-add { border-style: dashed; }
+.cat-icon { font-size: 32rpx; }
+.cat-name { font-size: 20rpx; margin-top: 4rpx; }
+.form-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16rpx; }
+.form-input {
+  width: 320rpx; background: var(--bg); border: 1rpx solid var(--line-hi);
+  border-radius: 12rpx; padding: 12rpx 20rpx; color: var(--text2); font-size: 26rpx; text-align: right;
+}
+.form-input.sm { width: 140rpx; padding: 8rpx 16rpx; font-size: 24rpx; }
+.save-btn { margin-top: 8rpx; }
+
+/* ═══════════ 通用 ═══════════ */
+.sec-title { font-size: 28rpx; font-weight: 500; color: var(--text); margin-bottom: 16rpx; }
+.budget-edit { display: flex; gap: 12rpx; align-items: center; }
+.mini-btn {
+  padding: 8rpx 22rpx; border-radius: 10rpx; background: var(--line-hi);
+  color: var(--text); font-size: 24rpx;
+  display: inline-flex; align-items: center; gap: 6rpx;
+}
+.tip { font-size: 20rpx; margin-top: 14rpx; }
+.empty { text-align: center; padding: 30rpx 0; font-size: 24rpx; }
+.cnt-tip { font-size: 20rpx; font-weight: 400; margin-left: 12rpx; }
+
+/* ═══════════ 自定义分类（设置子视图） ═══════════ */
+.custom-row { display: flex; gap: 12rpx; align-items: center; }
+.form-input.cat-name { flex: 1; width: auto; text-align: left; }
+/* 图标分组页签（2026-10-26）：10 组横排可滚，点一下换一屏 emoji，不撑高面板 */
+.emoji-tabs {
+  display: flex; gap: 8rpx; margin-top: 18rpx;
+  overflow-x: auto; white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+.emoji-tabs::-webkit-scrollbar { display: none; }
+.emoji-tab {
+  flex: 0 0 auto; font-size: 22rpx; color: var(--text2);
+  background: var(--bg); border: 1rpx solid var(--line);
+  border-radius: 99rpx; padding: 6rpx 20rpx;
+}
+.emoji-tab.on {
+  color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 600;
+}
+.emoji-row { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 16rpx; }
+.emoji-cell {
+  width: 64rpx; height: 64rpx; border-radius: 14rpx;
+  background: var(--bg); border: 1rpx solid var(--line);
+  display: flex; align-items: center; justify-content: center; font-size: 30rpx;
+}
+.emoji-cell.on { border-color: var(--accent); background: var(--panel-2); }
+.custom-chips { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 14rpx; }
+.cchip {
+  display: flex; align-items: center; gap: 8rpx;
+  font-size: 22rpx; color: var(--text2); background: var(--bg);
+  border: 1rpx solid var(--line-hi); border-radius: 20rpx; padding: 6rpx 16rpx;
+}
+.cchip-x { color: var(--red); font-size: 26rpx; padding: 0 4rpx; }
+.sec-sub { font-size: 22rpx; margin: 20rpx 0 12rpx; }
+
+/* 自定义分类侧切换 */
+.side-tabs { display: flex; gap: 12rpx; margin-bottom: 14rpx; }
+.side-tab {
+  padding: 8rpx 24rpx; border-radius: 10rpx; font-size: 22rpx;
+  border: 1rpx solid var(--line); color: var(--muted);
+}
+.side-tab.on-expense { color: var(--red); border-color: var(--red-line); background: var(--red-bg); }
+.side-tab.on-income { color: var(--green); border-color: var(--green-line); background: var(--green-bg); }
+
+/* ═══════════ 账户（设置子视图列表） ═══════════ */
+.acc-list { margin-bottom: 6rpx; }
+.acc-item { display: flex; align-items: center; gap: 16rpx; padding: 12rpx 0; }
+.acc-item + .acc-item { border-top: 1rpx solid var(--panel-2); }
+.acc-name { font-size: 26rpx; color: var(--text2); }
+.acc-cur { font-size: 20rpx; margin-left: auto; }
+
+/* ═══════════ 流水（明细子视图） ═══════════ */
+.bill-group { margin-bottom: 8rpx; }
+.bill-date { font-size: 22rpx; padding: 10rpx 0 6rpx; }
+.bill-daysum { float: right; }
+.bill-row {
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 14rpx 0; border-bottom: 1rpx solid var(--panel-2);
+}
+.bill-main { flex: 1; min-width: 0; }
+.bill-text { font-size: 26rpx; color: var(--text2); }
+.bill-cat { font-size: 20rpx; margin-top: 2rpx; }
+.bill-amount { font-size: 28rpx; font-weight: 500; }
+
+/* ═══════════ 弹层（与任务页弹层同一套视觉） ═══════════ */
+.mask {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  background: var(--scrim); z-index: 60;
+  display: flex; align-items: flex-end;
+}
+.sheet {
+  width: 100%; box-sizing: border-box; padding: 36rpx 32rpx 48rpx;
+  /* 2026-10-30 iPhone 适配：底部按钮区避让 Home Indicator，两行兜底 */
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+  background: var(--panel); border-radius: 28rpx 28rpx 0 0;
+  border-top: 1rpx solid var(--line-hi);
+  /* 2026-10-30 真机 V1.1 C-01：键盘把弹层抬上去之后，可视高度只剩半屏，
+     内容（分类九宫格）比这可视区高的机型上要能自己滚，否则底部按钮又看不见了。 */
+  max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+/* 键盘弹起后弹层浮在键盘上方，加一层阴影把「它离开底部了」这件事说清楚 */
+.mask.kb-up .sheet { box-shadow: 0 -8rpx 32rpx rgba(0,0,0,.10); }
+.sheet-title { font-size: 32rpx; font-weight: 500; color: var(--text); margin-bottom: 8rpx; }
+.sheet-sub { font-size: 22rpx; margin-bottom: 16rpx; }
+.sheet-actions { display: flex; gap: 16rpx; margin-top: 24rpx; }
+.btn-danger {
+  flex: 1; text-align: center; padding: 14rpx 0; border-radius: 14rpx;
+  background: var(--red-bg); border: 1rpx solid var(--red-line); color: var(--red); font-size: 26rpx;
+}
+.sheet .form-input.time { width: 220rpx; text-align: center; }
+.acc-row.in-sheet { margin: 16rpx 0 0; }
+
+/* ---------- A6 账户 chips（改版2） ---------- */
+.acc-row { display: flex; flex-wrap: wrap; gap: 12rpx; margin: 18rpx 4rpx 6rpx; }
+.acc-chip {
+  font-size: 22rpx; color: var(--text2);
+  background: var(--panel); border: 1rpx solid var(--line);
+  border-radius: 999rpx; padding: 8rpx 22rpx;
+}
+.acc-chip.on {
+  color: var(--accent); background: var(--panel-2);
+  border-color: var(--line-hi); font-weight: 600;
+}
+.acc-edit-row { align-items: flex-start; }
+.acc-chips-sm { display: flex; flex-wrap: wrap; gap: 10rpx; flex: 1; justify-content: flex-end; }
+.acc-chips-sm .acc-chip { padding: 5rpx 16rpx; font-size: 20rpx; }
+
+/* ---------- A12 标签（改版2） ---------- */
+.tag-chips { display: flex; flex-wrap: wrap; gap: 10rpx; margin-bottom: 14rpx; }
+.tchip {
+  font-size: 20rpx; color: var(--text2);
+  background: var(--bg); border: 1rpx solid var(--line);
+  border-radius: 999rpx; padding: 5rpx 16rpx;
+}
+.tchip.on {
+  color: var(--accent); background: var(--panel-2);
+  border-color: var(--line-hi); font-weight: 600;
+}
+.bill-tags { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 6rpx; }
+.bill-tag {
+  font-size: 18rpx; color: var(--cyan);
+  background: var(--cyan-bg); border: 1rpx solid var(--cyan-line);
+  border-radius: 6rpx; padding: 1rpx 10rpx;
+}
+
+/* 账户流水筛选条（「我的」长按账户→看流水入口） */
+.acc-filter {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10rpx 14rpx; margin-bottom: 12rpx;
+  background: var(--cyan-bg); border: 1rpx solid var(--cyan-line); border-radius: 10rpx;
+}
+.acc-filter-x { font-size: 22rpx; color: var(--cyan); flex-shrink: 0; }
+
+/* ═══════════ 方案A（W-9 改版）：星空头卡 ═══════════ */
+.sky {
+  position: relative; margin: 20rpx 0 8rpx; padding: 28rpx 28rpx 34rpx;
+  border-radius: 24rpx; color: #14532D; overflow: hidden;
+  background: linear-gradient(165deg, #EAF9F0 0%, #D8F2E3 52%, #C4EAD6 100%);
+}
+/* 星辰仅局部点缀（浅绿卡上改用深绿微星，克制的 6 颗） */
+.sky-stars {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(3rpx 3rpx at 12% 24%, rgba(20,83,45,.30) 50%, transparent 51%),
+    radial-gradient(2rpx 2rpx at 34% 12%, rgba(20,83,45,.20) 50%, transparent 51%),
+    radial-gradient(3rpx 3rpx at 58% 30%, rgba(20,83,45,.26) 50%, transparent 51%),
+    radial-gradient(2rpx 2rpx at 76% 14%, rgba(20,83,45,.18) 50%, transparent 51%),
+    radial-gradient(2rpx 2rpx at 90% 36%, rgba(20,83,45,.20) 50%, transparent 51%),
+    radial-gradient(2rpx 2rpx at 45% 52%, rgba(20,83,45,.14) 50%, transparent 51%);
+}
+.mhead { position: relative; display: flex; align-items: center; justify-content: center; gap: 26rpx; }
+.marr {
+  width: 52rpx; height: 52rpx; border-radius: 50%;
+  background: rgba(255,255,255,.72); color: #14532D;
+  display: flex; align-items: center; justify-content: center; font-size: 28rpx;
+}
+.marr.dis { opacity: .35; }
+.mtitle { text-align: center; }
+.mt-main { font-size: 34rpx; font-weight: 600; }
+.mt-range { font-size: 20rpx; opacity: .75; margin-top: 4rpx; }
+.ov { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: 26rpx; padding: 0 6rpx; }
+.ov-k { font-size: 24rpx; opacity: .85; }
+.ov-big { font-size: 64rpx; font-weight: 700; letter-spacing: 1rpx; line-height: 1.25; }
+.ov-pair { font-size: 24rpx; opacity: .95; margin-top: 6rpx; }
+.ov-gap { margin: 0 12rpx; opacity: .5; }
+.ring {
+  width: 150rpx; height: 150rpx; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.ring-hole {
+  width: 122rpx; height: 122rpx; border-radius: 50%;
+  background: #DFF3E8; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ring-pct { font-size: 28rpx; font-weight: 700; }
+.ring-k { font-size: 18rpx; opacity: .8; margin-top: 2rpx; }
+
+/* 筛选生效条 */
+.filter-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 12rpx 4rpx 0; padding: 12rpx 20rpx;
+  background: var(--panel, var(--panel)); border-radius: 14rpx; font-size: 22rpx;
+}
+.filter-x { color: var(--accent); }
+
+/* W6：侧别筛选 chips（全部/支出/收入）；W6b：⚙️ 移至底部导航，sky-gear 样式移除 */
+.side-chips { display: flex; gap: 12rpx; margin: 14rpx 4rpx 0; }
+.schip {
+  font-size: 22rpx; color: var(--text2);
+  background: var(--panel); border: 1rpx solid var(--line);
+  border-radius: 999rpx; padding: 8rpx 26rpx;
+}
+.schip.on { color: var(--accent); background: var(--panel-2); border-color: var(--line-hi); font-weight: 600; }
+.schip.cal-link {
+  margin-left: auto; color: var(--accent); background: transparent; border-color: transparent;
+  display: inline-flex; align-items: center; gap: 8rpx;
+}
+/* 日历图标（2026-10-26）：原来用 📅 表情，安卓上会渲染成一张写着"July"的小图，
+   边缘发虚、跟旁边的文字完全不是一个体系；改成 currentColor 描边的小日历 */
+.cal-ic { position: relative; width: 22rpx; height: 21rpx; border: 2rpx solid currentColor; border-radius: 4rpx; box-sizing: border-box; }
+/* 攒钱罐图标（1.2.0）：罐身 + 顶上投币口 + 右侧鼻子，三个元素拼出"扑满"的轮廓。
+   尺寸与日历图标对齐（宽 24 / 高 20），并排放在同一行不会一高一低。 */
+.pig-ic {
+  position: relative; width: 24rpx; height: 20rpx;
+  border: 2rpx solid currentColor; border-radius: 9rpx 9rpx 5rpx 5rpx;
+  box-sizing: border-box;
+}
+.pig-ic::before {
+  content: ""; position: absolute; left: 50%; top: -5rpx; transform: translateX(-50%);
+  width: 10rpx; height: 2rpx; background: currentColor; border-radius: 2rpx;
+}
+.pig-ic::after {
+  content: ""; position: absolute; right: -4rpx; top: 5rpx;
+  width: 7rpx; height: 7rpx; border: 2rpx solid currentColor; border-radius: 50%;
+  box-sizing: border-box;
+}
+.cal-ic::before { content: ""; position: absolute; left: -2rpx; right: -2rpx; top: 4rpx; height: 2rpx; background: currentColor; }
+.cal-ic::after {
+  content: ""; position: absolute; left: 3rpx; top: -3rpx; width: 2rpx; height: 5rpx;
+  border-radius: 2rpx; background: currentColor; box-shadow: 9rpx 0 0 currentColor;
+}
+
+/* 按日分组流水 */
+.flow { padding-bottom: 150rpx; }
+.dayhead {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 20rpx 10rpx 8rpx; font-size: 22rpx;
+}
+.dh-l { color: var(--text2); font-weight: 600; }
+.card {
+  background: var(--panel, var(--panel)); border-radius: 16rpx; padding: 4rpx 20rpx;
+  box-shadow: 0 2rpx 10rpx rgba(29, 157, 95, 0.06);
+}
+.flow .empty { padding: 60rpx 0; text-align: center; }
+
+/* 底部导航 + 快记 FAB（页内固定，无全局 tabBar 的导航补位） */
+.botbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: flex; justify-content: space-around; align-items: flex-end;
+  background: var(--panel, var(--panel)); border-top: 1rpx solid var(--line-hi);
+  padding: 12rpx 10rpx calc(14rpx + env(safe-area-inset-bottom));
+}
+.botbar .ti { text-align: center; font-size: 20rpx; color: var(--muted); width: 140rpx; }
+.botbar .ti.on { color: var(--accent); font-weight: 600; }
+.ti-ic { font-size: 34rpx; line-height: 1.2; }
+.ti-mid { width: 140rpx; }
+.fab {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(26rpx + env(safe-area-inset-bottom));
+  width: 100rpx; height: 100rpx; border-radius: 50%; z-index: 31;
+  background: linear-gradient(180deg, #34C77B, #1D9D5F); color: #fff;
+  font-size: 48rpx; font-weight: 300;
+  display: flex; align-items: center; justify-content: center;
+  border: 6rpx solid var(--bg);
+  box-shadow: 0 8rpx 20rpx rgba(29, 157, 95, 0.35);
+}
+
+/* 月份选择弹层（对标参考8） */
+.mp-sheet { padding-bottom: 30rpx; }
+.mp-sec { font-size: 22rpx; margin: 18rpx 0 10rpx; }
+.mp-tip { font-size: 20rpx; margin-left: 10rpx; }
+.mp-years { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.mp-year {
+  padding: 12rpx 30rpx; border-radius: 12rpx; font-size: 26rpx;
+  background: var(--bg); color: var(--text2); border: 1rpx solid var(--line-hi);
+}
+.mp-year.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.mp-months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14rpx; }
+.mp-m {
+  text-align: center; padding: 16rpx 0; border-radius: 12rpx; font-size: 26rpx;
+  background: var(--bg); color: var(--text2); border: 1rpx solid var(--line-hi);
+}
+.mp-m.has { background: var(--accent-bg, rgba(59,124,246,.10)); border-color: rgba(59,124,246,.35); color: var(--accent); }
+.mp-m.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.mp-m.off { opacity: .35; }
+.sheet-link { margin-left: auto; }
+
+/* 预算行升级（对标参考4/9：超支红/剩余蓝 + 副文案） */
+.brow-top { display: flex; justify-content: space-between; align-items: baseline; }
+.brow-state { font-size: 22rpx; font-weight: 600; }
+.brow-state.st-over { color: var(--red); }
+.brow-state.st-ok { color: var(--accent); }
+.brow-sub { font-size: 20rpx; margin-top: 6rpx; }
+
+/* 资产账户（对标参考1） */
+.acct-top {
+  text-align: center; padding: 20rpx 0 18rpx; margin-bottom: 14rpx;
+  border-bottom: 1rpx dashed var(--line-hi);
+}
+.acct-na { font-size: 22rpx; }
+.acct-nv { font-size: 52rpx; font-weight: 700; color: var(--text); margin: 6rpx 0; }
+.acct-lr { font-size: 20rpx; }
+.acc-item { display: flex; align-items: center; gap: 16rpx; padding: 14rpx 0; border-bottom: 1rpx solid var(--panel-2); }
+.acc-link:active { background: var(--bg); }
+.acc-name { flex: 1; font-size: 26rpx; color: var(--text2); }
+.acc-bal { font-size: 26rpx; font-weight: 600; color: var(--text); }
+
+/* W-9 补定义（pp1/pp4 样式类体检）：概要主块 / 表格数字 / 日头右则 / 行内标签 */
+.ov-main { min-width: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.dh-r { flex-shrink: 0; margin-left: 16rpx; }
+.bill-tags-inline { color: var(--accent); margin-left: 10rpx; font-size: 20rpx; }
+
+/* ═══════════ 版本 W3：图标彩底容器（方案 i，用户确认） ═══════════ */
+.tint-1{background:linear-gradient(160deg,#fff1e3,#ffe0c2)}
+.tint-2{background:linear-gradient(160deg,#e8f1ff,#d2e3ff)}
+.tint-3{background:linear-gradient(160deg,#e6f7ef,#cdf0de)}
+.tint-4{background:linear-gradient(160deg,#f1ebff,#e0d4ff)}
+.tint-5{background:linear-gradient(160deg,#ffecec,#ffd4d4)}
+.tint-6{background:linear-gradient(160deg,#e4f6f8,#c8ecf0)}
+.tint-7{background:linear-gradient(160deg,#fff6dd,#ffedb8)}
+.tint-8{background:linear-gradient(160deg,#f0f3f9,#dfe6f2)}
+/* 图标容器统一观感（覆盖既有 .bill-ic/.cat-icon 的纯底色） */
+.bill-ic,.cat-icon{display:flex;align-items:center;justify-content:center;border-radius:14rpx}
+.bill-ic{width:64rpx;height:64rpx;font-size:32rpx;margin-right:18rpx;flex-shrink:0}
+.cat-icon{width:76rpx;height:76rpx;font-size:38rpx;margin:0 auto}
+/* 底部导航图标容器化 */
+.ti-ic{width:56rpx;height:56rpx;line-height:56rpx;border-radius:14rpx;margin:0 auto 4rpx;font-size:30rpx;display:flex;align-items:center;justify-content:center}
+
+/* W3/P3-1：首页标签 chips 行 */
+.home-tags{margin:12rpx 4rpx 0}
+
+/* W3/P3-2：流水尾部占位（底导高 + 安全区） */
+.flow-pad{height:calc(150rpx + env(safe-area-inset-bottom))}
+
+/* W3/P3-6：入库撤销横幅 */
+.undo-bar{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150rpx + env(safe-area-inset-bottom));
+  z-index:32;display:flex;align-items:center;gap:16rpx;
+  background:rgba(43,52,70,.92);color:#fff;font-size:24rpx;
+  padding:14rpx 26rpx;border-radius:999rpx;box-shadow:0 8rpx 20rpx rgba(0,0,0,.18);
+}
+.undo-x{color:#8db4ff;font-weight:700}
+
+/* W3①：弹层内「快记|手动」分段切换 */
+.qseg{display:flex;background:var(--bg);border-radius:14rpx;padding:4rpx;margin-bottom:18rpx}
+.qseg-i{flex:1;display:flex;align-items:center;justify-content:center;gap:6rpx;font-size:26rpx;padding:14rpx 0;border-radius:11rpx;color:var(--text2)}
+.qseg-i.on{background:var(--panel);color:var(--accent);font-weight:700;box-shadow:0 2rpx 8rpx rgba(59,124,246,.12)}
+.sheet-grid{max-height:340rpx;overflow-y:auto}
+.sheet-form .form-row{margin-top:14rpx}
+
+/* W3②：设置中心网格（对标参考10） */
+.setgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20rpx 10rpx;padding:8rpx 0 4rpx}
+.sg{text-align:center;border-radius:14rpx}
+.sg:active{background:var(--bg)}
+.sg-ic{width:84rpx;height:84rpx;border-radius:22rpx;margin:0 auto 8rpx;font-size:40rpx;display:flex;align-items:center;justify-content:center}
+.sg-nm{font-size:22rpx;color:var(--text2)}
+
+/* W3②：分类管理列表行（对标参考11） */
+.catrow{display:flex;align-items:center;gap:4rpx;padding:16rpx 0;border-bottom:1rpx solid var(--panel-2)}
+.catrow-main{flex:1;min-width:0}
+.catrow-nm{font-size:27rpx;font-weight:600}
+.catrow-sub{font-size:20rpx;margin-top:4rpx}
+.catrow-del{font-size:22rpx;color:var(--red);padding:8rpx 12rpx}
+
+/* W3②/P3-3：资金账户添加入口 */
+.acc-add{
+  margin-top:16rpx;font-size:26rpx;color:var(--accent);font-weight:600;
+  border:1rpx dashed rgba(59,124,246,.45);border-radius:14rpx;padding:18rpx 0;
+  display:flex;align-items:center;justify-content:center;gap:6rpx;
+}
+.mini-btn.sm{padding:6rpx 14rpx;font-size:20rpx;margin-left:10rpx}
+
+/* ═══════════ W7（方案 B2，用户确认）：薄荷一木换肤 + 图标 v2 ═══════════ */
+/* 页级变量覆盖（仅记账域，不动 app.wxss 全局蓝白；晨报/首页/我的保持原色） */
+page {
+  --bg: #F2F8F4;                        /* 页面底：薄荷白 */
+  --panel-2: #EAF5EF;                   /* 内嵌层：浅薄荷 */
+  --line: rgba(30, 110, 70, 0.14);
+  --line-hi: rgba(29, 157, 95, 0.32);
+  --accent: #1D9D5F;                    /* 主色：清新绿 */
+  --accent-deep: #16794A;
+}
+/* 分类马卡龙彩底（来源 config.categories[].tint，账单/分类/预算/资产同源；自定义分类回退 tint-1~8 轮转） */
+.tint-food{background:#FFE9D6}
+.tint-traffic{background:#E0EFFB}
+.tint-shop{background:#FFF0D2}
+.tint-home{background:#DFF3F2}
+.tint-fun{background:#F1E8FF}
+.tint-med{background:#FDE5EF}
+.tint-study{background:#E3E8FF}
+.tint-social{background:#FFE3E3}
+.tint-other{background:#ECEFF4}
+.tint-inc{background:#DCF3E7}
+/* 资金账户专属底色：微信绿 / 支付宝蓝 / 现金青绿 / 银行卡蓝灰。
+   原来四个账户共用 tint-2 同一张蓝卡，用户以为是没做完。
+   底色只按「账户类型」分，同类型的两个账户仍是一致的样子。 */
+.tint-wx{background:linear-gradient(160deg,#e9f9ed,#d3f0da)}
+.tint-pay{background:linear-gradient(160deg,#e8f1ff,#d2e3ff)}
+.tint-cash{background:linear-gradient(160deg,#e6f7ef,#cdf0de)}
+.tint-bank{background:linear-gradient(160deg,#eef1f8,#dde3f0)}
+/* 图标容器马卡龙化：扁平彩底 + 白色内描边圈（一木语言，去渐变无阴影） */
+.bill-ic,.cat-icon,.sg-ic{box-shadow:inset 0 0 0 2rpx rgba(255,255,255,.65)}
+/* 底部导航细线图标（wxss 纯 CSS 绘制，零包体；currentColor 随选中态变色）
+   2026-10-26 用户「图标位置错乱」修复：
+   · 四个图标统一画在 40rpx 的方格内（内容区 4~36rpx），描边一律 3rpx，
+     视觉重心一致；原来 36rpx 的盒子里滑块圆点外扩到 40rpx，压到"设置"两字上。
+   · 图标盒高度固定，四个文字标签基线自然对齐。
+   · 圆点填充用 --panel（不再是硬编码 #fff），换肤后不会出现白点。 */
+.lico{position:relative;width:40rpx;height:40rpx;margin:0 auto 6rpx;color:inherit}
+/* 设置：三条滑块线 + 圆钮 */
+.lico .bar{position:absolute;left:4rpx;right:4rpx;height:3rpx;border-radius:3rpx;background:currentColor}
+.lico .bar::after{
+  content:"";position:absolute;width:11rpx;height:11rpx;box-sizing:border-box;
+  border:3rpx solid currentColor;border-radius:50%;background:var(--panel,var(--panel));
+}
+.lico .b1{top:7rpx}.lico .b1::after{left:7rpx;top:-4rpx}
+.lico .b2{top:18rpx}.lico .b2::after{right:7rpx;top:-4rpx}
+.lico .b3{top:29rpx}.lico .b3::after{left:50%;margin-left:-5.5rpx;top:-4rpx}
+/* 统计：三根高低柱 */
+.lico .vb{position:absolute;bottom:4rpx;width:7rpx;border-radius:3rpx;background:currentColor}
+.lico .v1{left:5rpx;height:14rpx}.lico .v2{left:16.5rpx;height:25rpx}.lico .v3{right:5rpx;height:19rpx}
+/* 预算：圆环 + 圆心 */
+.lico .ring2{position:absolute;inset:5rpx;border:3rpx solid currentColor;border-radius:50%;box-sizing:border-box}
+.lico .ring2::after{
+  content:"";position:absolute;left:50%;top:50%;width:9rpx;height:9rpx;
+  margin:-4.5rpx 0 0 -4.5rpx;border-radius:50%;background:currentColor;
+}
+/* 资产：卡面 + 磁条 */
+.lico .cardic{position:absolute;inset:6rpx 3rpx;border:3rpx solid currentColor;border-radius:7rpx;box-sizing:border-box}
+.lico .cardic::after{content:"";position:absolute;left:-3rpx;right:-3rpx;top:7rpx;height:3rpx;background:currentColor}
+
+/* ---------- 1.1.1-F3：攒钱罐选择行 ----------
+   chips 复用 .acc-chips-sm（已 flex-wrap，12 个目标会自然折行）；
+   hint 只在选中罐后出现，说明「这个罐还剩多少」，避免选了个不知道余额的罐 */
+.svp-hint { margin-top: 8rpx; font-size: 20rpx; line-height: 1.5; }

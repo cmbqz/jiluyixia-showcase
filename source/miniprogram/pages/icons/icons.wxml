@@ -1,0 +1,68 @@
+<view class="page-pad {{themeClass}}">
+
+  <!-- 两套风格：各自固定预览，「线稿」卡自带 sk-line 作用域，
+       所以这一页能同时看到两种效果。（页面根节点不要加皮肤 class，否则两张卡会被统一） -->
+  <view class="panel">
+    <view class="sec-title">图标风格</view>
+    <view class="skin-row">
+      <view
+        wx:for="{{skins}}"
+        wx:key="key"
+        class="skin-card {{item.key === 'line' ? 'sk-line' : ''}} {{cur === item.key ? 'on' : ''}}"
+        bindtap="onPickSkin"
+        data-k="{{item.key}}"
+      >
+        <view class="skin-demo">
+          <view
+            wx:for="{{item.demo}}"
+            wx:for-item="d"
+            wx:key="*this"
+            class="ic-cat ic-cat-{{d}} skin-demo-i"
+          ></view>
+        </view>
+        <view class="skin-name-row">
+          <text class="skin-name">{{item.name}}</text>
+          <text wx:if="{{cur === item.key}}" class="skin-badge">使用中</text>
+        </view>
+        <view class="skin-desc">{{item.desc}}</view>
+      </view>
+    </view>
+    <view class="tip muted">切换后全站的分类图标立即跟着变，已经记过的账不受影响</view>
+  </view>
+
+  <!-- 全部图标：只是把当前这套翻一遍给人看，格子不可点。
+       用户 2026-10-29：「图库里只让选风格，不让单独改某个分类的图标，
+       改分类图标仍然只在记账页的分类管理里」—— 所以这里连 tap 都不挂。 -->
+  <view class="{{iconSkin}}">
+    <view class="panel">
+      <view class="sec-title">
+        <text>全部图标</text>
+        <text class="cnt muted">{{total}} 个 · 仅供预览</text>
+      </view>
+
+      <scroll-view class="tabs" scroll-x show-scrollbar="{{false}}">
+        <view
+          wx:for="{{groups}}"
+          wx:key="key"
+          class="tab {{gk === item.key ? 'on' : ''}}"
+          bindtap="onTab"
+          data-k="{{item.key}}"
+        >{{item.name}}</view>
+      </scroll-view>
+
+      <view class="icon-grid">
+        <view wx:for="{{list}}" wx:key="*this" class="icon-cell">
+          <view class="ic-cat ic-cat-{{item}} cell-i"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="src-note">
+    这里只能选风格，不会改动任何一个分类的图标。
+    想给某个分类单独换图标，去记账页的分类管理里点图标——那个入口全站只有一个，
+    免得两处都能改、互相覆盖还说不清是谁写的。
+    图标来自 Oreo Doodle（MIT）与 Lucide（ISC），可商用。
+  </view>
+
+</view>

@@ -1,0 +1,148 @@
+<view class="screen {{themeClass}}">
+
+  <!-- 星空背景层（固定铺满全页，不响应点击） -->
+  <view class="sky">
+    <view
+      wx:for="{{stars}}"
+      wx:key="id"
+      class="star {{item.tw ? 'tw' : ''}}"
+      style="left:{{item.x}}rpx; top:{{item.y}}rpx; width:{{item.s}}rpx; height:{{item.s}}rpx; opacity:{{item.o}}; animation-delay:{{item.d}}s;"
+    ></view>
+  </view>
+
+  <view class="content">
+
+    <view class="header" bindtap="goProfile">
+      <view class="host-row">
+        <text class="host">{{host}}{{hostTitle ? " · " + hostTitle : ""}}</text>
+        <text class="lv-chip">Lv.{{level}}</text>
+      </view>
+      <view class="header-right">
+        <view class="gold-chip">金 {{gold}}</view>
+        <!-- 设置入口（2026-10-25 版本A）：catchtap 阻止冒泡到 header 的 goProfile -->
+        <view class="gear" hover-class="gear-hover" catchtap="goSettings">⚙</view>
+      </view>
+    </view>
+    <view class="exp-bar">
+      <view class="exp-inner" style="width: {{cur * 100 / expMax}}%;"></view>
+      <text class="exp-text">经验 {{cur}}/{{expMax}}</text>
+    </view>
+
+    <!-- 公告条（1.1.2）：三个数分属三个页面，拆成可点三段；天气没拿到就不占位 -->
+    <view class="notice panel">
+      <view class="notice-title muted">系统公告 · {{notice.date}}</view>
+      <view class="notice-text" wx:if="{{notice.ready}}">
+        <text class="notice-seg" bindtap="goTodayTodos">今日待办 {{notice.todos}} 项</text>
+        <text class="notice-sep"> · </text>
+        <text class="notice-seg" bindtap="goYestLedger" data-ymd="{{notice.ymd}}">昨日支出 ¥{{notice.expense}}</text>
+        <block wx:if="{{notice.weather}}">
+          <text class="notice-sep"> · </text>
+          <text class="notice-seg" bindtap="goLocation">{{notice.weather}}</text>
+        </block>
+      </view>
+      <view class="notice-text muted" wx:else>初始化中…</view>
+    </view>
+
+    <!-- 今日习惯（2026-10-25 版本A · 用户选「首页卡片」方案）
+         形态：横向芯片条，高度恒定——习惯再多也只横向滑，不会把环形顶下去。
+         空态：不再整块隐藏，给三个示例芯片，点一下 = 建习惯 + 打今天的卡。 -->
+    <view class="habit-card panel">
+      <view class="habit-head" bindtap="goHabits">
+        <text class="habit-title">今日习惯</text>
+        <text class="habit-count muted" wx:if="{{habit.hasAny && habit.hasDue}}">{{habit.todayCount}}/{{habit.total}}</text>
+        <text class="habit-all muted">全部 ›</text>
+      </view>
+
+      <scroll-view wx:if="{{habit.hasAny && habit.hasDue}}" class="habit-strip" scroll-x="{{true}}" show-scrollbar="{{false}}">
+        <view wx:for="{{habit.items}}" wx:key="name"
+          class="habit-chip {{item.todayDone ? 'on' : ''}}"
+          catchtap="onHabitCheck" data-name="{{item.name}}">
+          <text class="habit-chip-name">{{item.name}}</text>
+          <text class="habit-chip-streak" wx:if="{{item.streak}}">{{item.streak}}天</text>
+        </view>
+      </scroll-view>
+
+      <!-- 有习惯、但今天都不该做（比如全是每周一三五，今天是周二） -->
+      <view wx:elif="{{habit.hasAny}}" class="habit-empty">
+        <text class="habit-empty-tip muted">今天没有要打卡的习惯，休息一下</text>
+      </view>
+
+      <view wx:else class="habit-empty">
+        <text class="habit-empty-tip muted">还没有习惯，点一下就能开始</text>
+        <view class="habit-suggest">
+          <view class="habit-chip add" wx:for="{{habitSuggest}}" wx:key="*this"
+            catchtap="onHabitSuggest" data-name="{{item}}">{{item}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="stage">
+      <!-- 轨道线：细虚线，低存在感 -->
+      <view class="ring"></view>
+
+      <!-- 星辰入口：绕恒星公转（极缓），星辰自转反向抵消、文字保持端正 -->
+      <view class="orbit">
+        <view
+          wx:for="{{entries}}"
+          wx:key="key"
+          class="entry"
+          style="left: {{item.x - 55}}rpx; top: {{item.y - 55}}rpx;"
+          bindtap="onEntryTap"
+          data-key="{{item.key}}"
+        >
+          <view class="star-orb {{item.key}}"><view class="orb-ic {{item.key}}"></view></view>
+          <view class="entry-label muted">{{item.label}}</view>
+        </view>
+      </view>
+
+      <!-- 中央：修炼形象（形象坊可选，CSS 修炼动效：气息呼吸 + 灵气粒子），点按进形象坊 -->
+      <view class="sun-wrap" bindtap="goFigure">
+        <view class="figure-stage">
+          <view class="figure-gate"></view>
+          <view class="figure-halo"></view>
+          <image class="figure-img {{figure.key === 'cat' ? 'is-spin' : ''}} {{figure.key === 'custom' ? 'is-round' : ''}}" src="{{figure.img}}" mode="aspectFit"/>
+          <view class="figure-shadow"></view>
+          <view class="qi q1"></view>
+          <view class="qi q2"></view>
+          <view class="qi q3"></view>
+          <view class="qi q4"></view>
+        </view>
+        <view class="sun-cap muted">{{figure.name}} · 修行中 · 点看形象坊</view>
+      </view>
+    </view>
+
+    <!-- 指令栏（2026-10-25 用户）：选择器与输入框**连成一条**，不再各自独立描边。
+         点左侧类型 → 在上方浮出选项，选完即收起；不再调起系统半屏 picker。
+         1.2.1（用户 10-31）：恢复「智能」为默认——默认原文直传引擎自判；
+         选「记账/待办/习惯」= 专职模式锁死，页面层不再跨类改判。 -->
+    <view class="cmd-bar">
+      <!-- 点空白处收起选项 -->
+      <view wx:if="{{cmdMenu}}" class="cmd-mask" bindtap="closeCmdMenu"></view>
+
+      <view class="cmd-type on" catchtap="toggleCmdMenu">
+        <text>{{cmdTypes[cmdIdx]}}</text><text class="cmd-caret">▾</text>
+      </view>
+      <view class="cmd-divider"></view>
+      <input
+        class="cmd-input"
+        placeholder="{{cmdHints[cmdIdx]}}"
+        placeholder-class="ph"
+        value="{{input}}"
+        confirm-type="send"
+        bindinput="onInput"
+        bindconfirm="onSend"
+      />
+      <view class="cmd-send" bindtap="onSend">发</view>
+
+      <!-- 向上浮出的选项（不占布局、不遮输入框） -->
+      <view wx:if="{{cmdMenu}}" class="cmd-menu">
+        <view wx:for="{{cmdTypes}}" wx:key="*this"
+          class="cmd-opt {{cmdIdx === index ? 'sel' : ''}}"
+          catchtap="onCmdPick" data-idx="{{index}}">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="cmd-reply" wx:if="{{sysReply}}">{{sysReply}}</view>
+
+  </view>
+</view>

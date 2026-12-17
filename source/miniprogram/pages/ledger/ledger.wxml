@@ -1,0 +1,446 @@
+<view class="page-pad {{iconSkin}} {{themeClass}}">
+
+  <!-- ═══════════ 首页（方案A · W-9 改版）：星空头卡 + 按日分组流水 + 底部导航 + 快记 FAB ═══════════ -->
+  <view wx:if="{{view === 'home'}}" class="view-anim">
+
+    <!-- 星空头卡：月份切换 + 月度概要 + 预算剩余环（视觉对标参考6，星空为自有设计语言）；设置入口在底部导航（W6b） -->
+    <view class="sky">
+      <view class="sky-stars" aria-hidden="true"></view>
+      <view class="mhead">
+        <view class="marr {{canPrev ? '' : 'dis'}}" bindtap="onMonthPrev">‹</view>
+        <view class="mtitle" bindtap="onMonthPickerOpen">
+          <view class="mt-main">{{viewMonth.label}}</view>
+          <view class="mt-range">{{viewMonth.range}}</view>
+        </view>
+        <view class="marr {{canNext ? '' : 'dis'}}" bindtap="onMonthNext">›</view>
+      </view>
+      <view class="ov">
+        <view class="ov-main">
+          <view class="ov-k">{{month.label}}支出</view>
+          <view class="ov-big num">{{month.expense}}</view>
+          <view class="ov-pair num">收入 <text class="v-income">+{{month.income}}</text><text class="ov-gap">·</text>结余 <text class="{{month.balance >= 0 ? 'v-income' : 'v-expense'}}">{{month.balance}}</text></view>
+        </view>
+        <view class="ring" style="{{ringStyle}}" bindtap="goView" data-view="budget">
+          <view class="ring-hole">
+            <view class="ring-pct num">{{month.budget > 0 ? month.pct + "%" : "—"}}</view>
+            <view class="ring-k">{{month.budget > 0 ? "已用预算" : "未设预算"}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- W6：侧别筛选（全部/支出/收入，对标小小账本筛选行）+ 日历入口（原明细子页并入） -->
+    <view class="side-chips">
+      <view class="schip {{typeFilter === '' ? 'on' : ''}}" bindtap="onTypeChip" data-tf="">全部</view>
+      <view class="schip {{typeFilter === 'expense' ? 'on' : ''}}" bindtap="onTypeChip" data-tf="expense">支出</view>
+      <view class="schip {{typeFilter === 'income' ? 'on' : ''}}" bindtap="onTypeChip" data-tf="income">收入</view>
+      <!-- 1.1.2 入口修复（用户 10-28「找不到存钱罐入口」）：攒钱罐此前只挂在「我的」页，
+           且要已有目标才显示。这里跟「日历」同排做成导航 chip，记账时随手可进。 -->
+      <!-- 1.2.0 用户 10-28：这里原来只有「攒钱罐」三个字，旁边「日历」有图标，一边有一边没有。
+           图标跟日历同一套做法（currentColor 描边、22~24rpx），不引 data-URI 是为了跟着链接色走 -->
+      <view class="schip cal-link" bindtap="goSaving"><view class="pig-ic"></view>攒钱罐</view>
+      <view class="schip cal-link" bindtap="goCalendar"><view class="cal-ic"></view>日历</view>
+    </view>
+
+    <!-- 筛选生效提示（账户/标签/深链条件） -->
+    <!-- 1.1.2-P1：从统计页点「餐饮」、从日历点某天落进来时，这里必须说清「你正在看的是筛过的」，
+         否则用户以为账本只剩这几笔了 -->
+    <view wx:if="{{accFilter || activeTag || dlBar}}" class="filter-bar">
+      <text class="muted">{{accFilter ? "账户「" + accFilter + "」" : ""}}{{accFilter && (activeTag || dlBar) ? " × " : ""}}{{activeTag ? "标签 #" + activeTag : ""}}{{activeTag && dlBar ? " × " : ""}}{{dlBar}} 的流水</text>
+      <text class="filter-x" bindtap="onAccFilterClear">✕ 清除</text>
+    </view>
+
+    <!-- W3/P3-1：标签筛选 chips 上首页（不再只藏在明细里） -->
+    <view wx:if="{{tagChips.length}}" class="tag-chips home-tags">
+      <view wx:for="{{tagChips}}" wx:key="*this" class="tchip {{activeTag === item ? 'on' : ''}}" bindtap="onTagChip" data-t="{{item}}">#{{item}}</view>
+    </view>
+
+    <!-- 全月流水：按日分组（点一笔可改，长按打标签/删） -->
+    <view class="flow">
+      <view wx:if="{{!groups.length}}" class="empty muted">{{typeFilter || activeTag || accFilter || dlBar ? '当前筛选下暂无账单' : month.label + '还没有收支，点右下角「＋」记一笔'}}</view>
+      <block wx:for="{{groups}}" wx:key="date">
+        <view class="dayhead"><text class="dh-l">{{item.label}}</text><text class="dh-r muted num">{{item.expStr}}{{item.incStr}}</text></view>
+        <view class="card">
+          <view wx:for="{{item.items}}" wx:for-item="bill" wx:key="id" class="bill-row"
+            bindtap="onBillTap" data-id="{{bill.id}}"
+            bindlongpress="onBillLongpress" data-id="{{bill.id}}" data-text="{{bill.text}}">
+            <view class="bill-ic {{bill.tint}}"><view class="ic-cat {{bill.ic}}"></view></view>
+            <view class="bill-main">
+              <view class="bill-text">{{bill.text}}</view>
+              <view wx:if="{{bill.subLine || bill.tags.length}}" class="bill-cat muted">{{bill.subLine}}<text wx:if="{{bill.tags.length}}" class="bill-tags-inline">#{{bill.tags[0]}}</text></view>
+            </view>
+            <view class="bill-amount {{bill.type === 'income' ? 'v-income' : 'v-expense'}}">{{bill.amountStr}}</view>
+          </view>
+        </view>
+      </block>
+      <view wx:if="{{groups.length}}" class="tip muted">点一笔可改 · 长按打标签/删 · 上方 chips 可按侧别/标签/账户筛</view>
+      <!-- W3/P3-2：尾部占位，防最后一条被底部导航遮挡 -->
+      <view class="flow-pad"></view>
+    </view>
+
+    <!-- W3/P3-6：入库撤销横幅（8 秒自动消失） -->
+    <view wx:if="{{undoN}}" class="undo-bar">已入库 {{undoN}} 笔<text class="undo-x" bindtap="onUndo">撤销</text></view>
+
+    <!-- 底部导航（W6b：明细=无按钮的默认页 / W7：细线图标，currentColor 随选中变色） -->
+    <view class="botbar">
+      <view class="ti {{view === 'settings' ? 'on' : ''}}" bindtap="goView" data-view="settings"><view class="lico"><view class="bar b1"></view><view class="bar b2"></view><view class="bar b3"></view></view>设置</view>
+      <view class="ti" bindtap="goStats"><view class="lico"><view class="vb v1"></view><view class="vb v2"></view><view class="vb v3"></view></view>统计</view>
+      <view class="ti-mid"></view>
+      <view class="ti {{view === 'budget' ? 'on' : ''}}" bindtap="goView" data-view="budget"><view class="lico"><view class="ring2"></view></view>预算</view>
+      <view class="ti {{view === 'accounts' ? 'on' : ''}}" bindtap="goView" data-view="accounts"><view class="lico"><view class="cardic"></view></view>资产</view>
+    </view>
+    <view class="fab" bindtap="onQuickOpen">＋</view>
+  </view>
+
+  <!-- ═══════════ 子视图：记一笔（表单） ═══════════ -->
+  <view wx:if="{{view === 'form'}}" class="view-anim">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="backHome"><view class="ic ic-back"></view></view>
+      <text class="nav-title">记一笔</text>
+    </view>
+    <view class="panel">
+      <view class="ftype-row">
+        <view class="ftype {{form.type === 'expense' ? 'on-expense' : ''}}" bindtap="onFormType" data-type="expense">支出</view>
+        <view class="ftype {{form.type === 'income' ? 'on-income' : ''}}" bindtap="onFormType" data-type="income">收入</view>
+      </view>
+
+      <view class="cat-grid">
+        <view
+          wx:for="{{form.type === 'expense' ? expenseCats : incomeCats}}"
+          wx:key="key"
+          class="cat-cell {{form.catKey === item.key ? 'on' : ''}}"
+          bindtap="onCatTap"
+          data-key="{{item.key}}"
+        >
+          <view class="cat-icon {{item.tint}}"><view class="ic-cat {{item.ic}}"></view></view>
+          <view class="cat-name muted">{{item.name}}</view>
+        </view>
+        <view class="cat-cell cat-add" bindtap="onFormAddCat">
+          <view class="cat-icon"><view class="ic ic-add-lg"></view></view>
+          <view class="cat-name muted">添加</view>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <text class="muted">金额</text>
+        <input class="form-input" type="digit" value="{{form.amount}}" bindinput="onAmountInput" placeholder="0.00" placeholder-class="ph" />
+      </view>
+      <!-- 1.1.2（用户 10-28）：「记账那里收入没有存钱罐」——这一行原来排在「账户」下面，
+           键盘弹起来就看不见了，得往下滑才知道有「存进罐」。挪到金额正下方。 -->
+      <template is="savingPick" data="{{opts: savingOpts, cur: form.type === 'income' ? form.toSaving : form.fromSaving, hint: savingHint, to: form.type === 'income'}}" />
+      <view class="form-row">
+        <text class="muted">备注</text>
+        <input class="form-input" value="{{form.note}}" bindinput="onNoteInput" placeholder="选填" placeholder-class="ph" />
+      </view>
+      <view class="form-row">
+        <text class="muted">账户</text>
+        <view class="acc-chips-sm">
+          <view class="acc-chip {{activeAccount === '' ? 'on' : ''}}" bindtap="onAccountChip" data-a="">不指定</view>
+          <view wx:for="{{accountList}}" wx:key="*this" class="acc-chip {{activeAccount === item ? 'on' : ''}}" bindtap="onAccountChip" data-a="{{item}}">{{item}}</view>
+        </view>
+      </view>
+      <view class="btn-main save-btn" bindtap="onFormSave">保存</view>
+    </view>
+  </view>
+
+  <!-- ═══════════ 子视图：预算 ═══════════ -->
+  <view wx:if="{{view === 'budget'}}" class="view-anim">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="backHome"><view class="ic ic-back"></view></view>
+      <text class="nav-title">预算 · {{month.label}}</text>
+    </view>
+
+    <view class="panel">
+      <view class="form-row">
+        <text class="muted">月预算</text>
+        <view class="budget-edit">
+          <input class="form-input sm" type="digit" value="{{budgetInput}}" bindinput="onBudgetInput" />
+          <view class="mini-btn" bindtap="onBudgetSave">存</view>
+        </view>
+      </view>
+      <view class="budget-bar">
+        <view class="budget-inner {{month.pct >= 90 ? 'warn' : ''}}" style="width: {{month.pct}}%;"></view>
+      </view>
+      <view class="budget-text muted">已花 ¥{{month.expense}} · 剩 ¥{{month.budgetLeft}} · 已用 {{month.pct}}%</view>
+    </view>
+
+    <view class="panel">
+      <view class="sec-title">分类预算 <text class="muted cnt-tip">右侧数字可直接改</text></view>
+      <view wx:for="{{budgetRows}}" wx:key="key" class="brow">
+        <view class="bill-ic {{item.tint}}"><view class="ic-cat {{item.ic}}"></view></view>
+        <view class="brow-main">
+          <view class="brow-top">
+            <text class="brow-name">{{item.name}}</text>
+            <text wx:if="{{item.stateStr}}" class="brow-state {{item.stateCls}}">{{item.stateStr}}</text>
+          </view>
+          <view wx:if="{{item.hasBudget}}" class="budget-bar brow-meter">
+            <view class="budget-inner {{item.over ? 'warn' : ''}}" style="width: {{item.pct}}%;"></view>
+          </view>
+          <view class="brow-sub muted">{{item.subline}}</view>
+        </view>
+        <view class="brow-right">
+          <input class="form-input sm" type="digit" value="{{item.value}}" bindinput="onCatBudgetInput" bindblur="onCatBudgetSave" data-key="{{item.key}}" placeholder="—" placeholder-class="ph" />
+          <!-- W3/P3-5：显式保存按钮（失焦即存的兜底） -->
+          <view class="mini-btn sm" bindtap="onCatBudgetSave" data-key="{{item.key}}">存</view>
+        </view>
+      </view>
+      <view class="tip muted">预算留空表示不单独限制 · 自定义分类同样可设</view>
+    </view>
+  </view>
+
+  <!-- ═══════════ 子视图：设置中心（W3② 功能面板网格，对标参考10） ═══════════ -->
+  <view wx:if="{{view === 'settings'}}" class="view-anim">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="backHome"><view class="ic ic-back"></view></view>
+      <text class="nav-title">记账设置</text>
+    </view>
+
+    <view class="panel">
+      <view class="setgrid">
+        <view class="sg" bindtap="goView" data-view="cats"><view class="sg-ic tint-1"><view class="ic ic-tag"></view></view><view class="sg-nm">分类管理</view></view>
+        <view class="sg" bindtap="goView" data-view="accounts"><view class="sg-ic tint-2"><view class="ic ic-account"></view></view><view class="sg-nm">资金账户</view></view>
+        <view class="sg" bindtap="goView" data-view="budget"><view class="sg-ic tint-3"><view class="ic ic-target"></view></view><view class="sg-nm">预算设置</view></view>
+        <view class="sg" bindtap="goCalendar"><view class="sg-ic tint-5"><view class="ic ic-calendar"></view></view><view class="sg-nm">日历视图</view></view>
+        <view class="sg" bindtap="goStats"><view class="sg-ic tint-6"><view class="ic ic-report"></view></view><view class="sg-nm">统计报表</view></view>
+        <view class="sg" bindtap="goTrash"><view class="sg-ic tint-7"><view class="ic ic-trash"></view></view><view class="sg-nm">回收站</view></view>
+        <view class="sg" bindtap="goProfile"><view class="sg-ic tint-8"><view class="ic ic-cloud"></view></view><view class="sg-nm">我的 · 备份</view></view>
+      </view>
+      <view class="tip muted">分类、账户、预算都在这里管 · 备份在「我的」页</view>
+    </view>
+  </view>
+
+  <!-- ═══════════ 子视图：分类管理（W3② 从设置拆出，列表式对标参考11；W6 返回统一回明细默认页） ═══════════ -->
+  <view wx:if="{{view === 'cats'}}" class="view-anim">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="backHome"><view class="ic ic-back"></view></view>
+      <text class="nav-title">分类管理</text>
+    </view>
+
+    <view class="panel">
+      <view class="side-tabs">
+        <view class="side-tab {{customTab === 'expense' ? 'on-expense' : ''}}" bindtap="onCustomTab" data-side="expense">支出侧</view>
+        <view class="side-tab {{customTab === 'income' ? 'on-income' : ''}}" bindtap="onCustomTab" data-side="income">收入侧</view>
+      </view>
+      <view class="custom-row">
+        <input class="form-input cat-name" value="{{newCatName}}" bindinput="onNewCatInput" bindconfirm="onAddCat" placeholder="分类名称，如：宠粮、咖啡、健身" placeholder-class="ph" />
+        <view class="mini-btn" bindtap="onAddCat"><view class="ic ic-add"></view>添加</view>
+      </view>
+      <!-- 图标（2026-10-26 换 Lucide 细线）：按场景分组，点页签换一屏 -->
+      <view class="emoji-tabs">
+        <view wx:for="{{catIconGroups}}" wx:key="key"
+          class="emoji-tab {{catIconTab === item.key ? 'on' : ''}}"
+          bindtap="onIconTab" data-k="{{item.key}}">{{item.name}}</view>
+      </view>
+      <view class="emoji-row">
+        <view wx:for="{{catIcons}}" wx:key="*this"
+          class="emoji-cell {{newCatIcon === item ? 'on' : ''}}"
+          bindtap="onPickIcon" data-ic="{{item}}"><view class="ic-cat ic-cat-{{item}}"></view></view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="sec-title">{{customTab === 'income' ? '收入侧' : '支出侧'}}自定义分类 <text class="muted cnt-tip">说名字即自动归类</text></view>
+      <view wx:if="{{customRows.length}}">
+        <view wx:for="{{customRows}}" wx:key="key" class="catrow">
+          <view class="bill-ic {{item.tint}}"><view class="ic-cat {{item.ic}}"></view></view>
+          <view class="catrow-main">
+            <view class="catrow-nm">{{item.name}}</view>
+            <view class="catrow-sub muted">{{item.cnt ? "本月 " + item.cnt + " 笔" : "本月暂无笔数"}} · 自定义</view>
+          </view>
+          <text class="catrow-del" bindtap="onDelCat" data-key="{{item.key}}" data-name="{{item.name}}">删除</text>
+        </view>
+      </view>
+      <view wx:else class="tip muted">{{customTab === 'expense' ? '支出侧还没有自定义分类' : '收入侧还没有自定义分类'}}</view>
+      <view class="tip muted">内置大类不可删 · 添加后说「{{customTab === 'income' ? '红包 200' : '咖啡 30'}}」即自动归入该分类</view>
+    </view>
+  </view>
+
+  <!-- ═══════════ 子视图：资金账户（W6 起为资产 Tab 直达页 + 设置入口保留，对标参考1） ═══════════ -->
+  <view wx:if="{{view === 'accounts'}}" class="view-anim">
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="backHome"><view class="ic ic-back"></view></view>
+      <text class="nav-title">资金账户</text>
+    </view>
+
+    <view class="panel">
+      <!-- 净资产头（对标参考1：总资产=各账户余额合计，A6 极简口径无负债/转账） -->
+      <view class="acct-top">
+        <view class="acct-na">净资产</view>
+        <view class="acct-nv num">{{netTotal}}</view>
+        <view class="acct-lr muted">总资产 {{netTotal}} · 总负债 0</view>
+      </view>
+      <view class="sec-title">资金账户 <text class="muted cnt-tip">点账户改余额 · 长按：设期初 / 看流水 / 改名 / 删除</text></view>
+      <view class="acc-list">
+        <view wx:for="{{acctRows}}" wx:key="name" class="acc-item acc-link" bindtap="onAccTap" bindlongpress="onAccLongpress" data-name="{{item.name}}">
+          <view class="bill-ic {{item.tint}}"><view class="ic {{item.ic}}"></view></view>
+          <text class="acc-name">{{item.name}}</text>
+          <text wx:if="{{item.isCur}}" class="acc-cur muted">结余</text>
+          <text class="acc-bal num">{{item.balStr}}</text>
+        </view>
+      </view>
+      <view class="acc-add" bindtap="onAccAdd"><view class="ic ic-add"></view>添加账户</view>
+      <!-- 1.1.2-P2：点=改余额（与「我的」资产卡同一手势），长按=完整菜单 -->
+      <view class="tip muted">余额 = 期初 + 收支合计 · 点账户改余额，长按可设期初 / 看流水 / 改名 / 删除</view>
+    </view>
+  </view>
+
+  <!-- ═══════════ W6：独立流水子视图取消——明细即默认页（筛选/标签/日历全部并入首页） ═══════════ -->
+
+  <!-- ═══════════ 快速记账半屏弹层（W3①：快记|手动 双 Tab，手动不再跳页） ═══════════ -->
+  <view wx:if="{{quickOpen}}" class="mask {{kbh ? 'kb-up' : ''}}" style="{{kbh ? 'padding-bottom:' + kbh + 'px' : ''}}" bindtap="onQuickClose">
+    <view class="sheet" catchtap="noop">
+      <view class="qseg">
+        <view class="qseg-i {{sheetTab === 'quick' ? 'on' : ''}}" bindtap="onSheetTab" data-t="quick"><view class="ic {{sheetTab === 'quick' ? 'ic-zap-a' : 'ic-zap'}}"></view>快速记账</view>
+        <view class="qseg-i {{sheetTab === 'manual' ? 'on' : ''}}" bindtap="onSheetTab" data-t="manual"><view class="ic {{sheetTab === 'manual' ? 'ic-pen-a' : 'ic-pen'}}"></view>手动记账</view>
+      </view>
+
+      <view wx:if="{{sheetTab === 'quick'}}">
+        <view class="quick-row">
+          <input class="quick-input" placeholder="如：午饭 28，咖啡 15，明天提醒交房租" placeholder-class="ph"
+            value="{{input}}" confirm-type="done" bindinput="onInput" bindconfirm="onParse" focus="{{quickOpen}}"
+            adjust-position="{{false}}" cursor-spacing="24" />
+          <view class="quick-btn" bindtap="onParse">解析</view>
+        </view>
+        <view class="acc-row in-sheet">
+          <view class="acc-chip {{activeAccount === '' ? 'on' : ''}}" bindtap="onAccountChip" data-a="">不指定</view>
+          <view wx:for="{{accountList}}" wx:key="*this" class="acc-chip {{activeAccount === item ? 'on' : ''}}" bindtap="onAccountChip" data-a="{{item}}">{{item}}</view>
+        </view>
+
+        <view wx:if="{{previews.length}}" class="previews">
+          <view class="pre-title muted">识别结果 · {{previews.length}} 条</view>
+          <view wx:for="{{previews}}" wx:key="index" class="pre-item">
+            <view class="pre-tag {{item.tagCls}}">{{item.tagLabel}}</view>
+            <view class="pre-main">
+              <view class="pre-text">{{item.text}}</view>
+              <view class="pre-sub muted">{{item.category}}{{item.due ? " · " + item.due : ""}}</view>
+            </view>
+            <view wx:if="{{item.amount !== null}}" class="pre-amount">¥{{item.amount}}</view>
+          </view>
+          <view class="pre-actions">
+            <view class="btn-ghost" bindtap="onPreviewCancel">取消</view>
+            <view class="btn-main" bindtap="onPreviewConfirm">确认入库（{{previews.length}}）</view>
+          </view>
+        </view>
+        <!-- W3/P3-6：回车/确认都走预览，入库必须点「确认入库」（防误触直接写库） -->
+        <view wx:else class="tip muted">输入后点「解析」预览确认，防误触；自定义分类直接说名字（如「宠粮 28」）</view>
+      </view>
+
+      <view wx:else class="sheet-form">
+        <view class="ftype-row">
+          <view class="ftype {{form.type === 'expense' ? 'on-expense' : ''}}" bindtap="onFormType" data-type="expense">支出</view>
+          <view class="ftype {{form.type === 'income' ? 'on-income' : ''}}" bindtap="onFormType" data-type="income">收入</view>
+        </view>
+        <view class="cat-grid sheet-grid">
+          <view wx:for="{{form.type === 'expense' ? expenseCats : incomeCats}}" wx:key="key"
+            class="cat-cell {{form.catKey === item.key ? 'on' : ''}}" bindtap="onCatTap" data-key="{{item.key}}">
+            <view class="cat-icon {{item.tint}}"><view class="ic-cat {{item.ic}}"></view></view>
+            <view class="cat-name muted">{{item.name}}</view>
+          </view>
+        </view>
+        <view class="form-row">
+          <text class="muted">金额</text>
+          <input class="form-input" type="digit" value="{{form.amount}}" bindinput="onAmountInput" placeholder="0.00" placeholder-class="ph" />
+        </view>
+        <template is="savingPick" data="{{opts: savingOpts, cur: form.type === 'income' ? form.toSaving : form.fromSaving, hint: savingHint, to: form.type === 'income'}}" />
+        <view class="form-row">
+          <text class="muted">备注</text>
+          <input class="form-input" value="{{form.note}}" bindinput="onNoteInput" placeholder="选填" placeholder-class="ph" />
+        </view>
+        <view class="form-row">
+          <text class="muted">账户</text>
+          <view class="acc-chips-sm">
+            <view class="acc-chip {{activeAccount === '' ? 'on' : ''}}" bindtap="onAccountChip" data-a="">不指定</view>
+            <view wx:for="{{accountList}}" wx:key="*this" class="acc-chip {{activeAccount === item ? 'on' : ''}}" bindtap="onAccountChip" data-a="{{item}}">{{item}}</view>
+          </view>
+        </view>
+        <view class="btn-main save-btn" bindtap="onSheetFormSave">保存这笔账</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 账单编辑弹层 -->
+  <view wx:if="{{editBill}}" class="mask" bindtap="onEditCancel">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">修订账目</view>
+      <view class="muted sheet-sub muted">{{editBill.date || "本月"}} · 点过的每一笔都能改</view>
+
+      <view class="ftype-row">
+        <view class="ftype {{editBill.type === 'expense' ? 'on-expense' : ''}}" bindtap="onEditType" data-type="expense">支出</view>
+        <view class="ftype {{editBill.type === 'income' ? 'on-income' : ''}}" bindtap="onEditType" data-type="income">收入</view>
+      </view>
+
+      <view class="cat-grid">
+        <view wx:for="{{editBill.cats}}" wx:key="key"
+          class="cat-cell {{editBill.catKey === item.key ? 'on' : ''}}"
+          bindtap="onEditCat" data-key="{{item.key}}">
+          <view class="cat-icon {{item.tint}}"><view class="ic-cat {{item.ic}}"></view></view>
+          <view class="cat-name muted">{{item.name}}</view>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <text class="muted">金额</text>
+        <input class="form-input" type="digit" value="{{editBill.amount}}" bindinput="onEditAmount" placeholder="0.00" placeholder-class="ph" />
+      </view>
+      <!-- 1.1.1-F3：语音记账不现场选罐，事后在这里补标/改选/取消（1.1.2 起排在金额下方，不再被键盘挡住） -->
+      <template is="savingPick" data="{{opts: savingOpts, cur: editBill.type === 'income' ? editBill.toSaving : editBill.fromSaving, hint: editSavingHint, to: editBill.type === 'income'}}" />
+      <view class="form-row">
+        <text class="muted">备注</text>
+        <input class="form-input" value="{{editBill.note}}" bindinput="onEditNote" placeholder="记录内容" placeholder-class="ph" />
+      </view>
+      <view class="form-row">
+        <text class="muted">日期</text>
+        <picker mode="date" value="{{editBill.date}}" bindchange="onEditDate">
+          <view class="form-input time">{{editBill.date || "选择日期"}}</view>
+        </picker>
+      </view>
+      <view class="form-row acc-edit-row">
+        <text class="muted">账户</text>
+        <view class="acc-chips-sm">
+          <view class="acc-chip {{editBill.account === '' ? 'on' : ''}}" bindtap="onEditAccount" data-a="">无</view>
+          <view wx:for="{{accountList}}" wx:key="*this" class="acc-chip {{editBill.account === item ? 'on' : ''}}" bindtap="onEditAccount" data-a="{{item}}">{{item}}</view>
+        </view>
+      </view>
+      <view class="sheet-actions">
+        <view class="btn-danger" bindtap="onEditDelete">删除</view>
+        <view class="btn-ghost" bindtap="onEditCancel">取消</view>
+        <view class="btn-main" bindtap="onEditSave">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 月份选择弹层（对标参考8：年列 + 月格，浅色底 = 有账单可查，灰 = 窗口外） -->
+  <view wx:if="{{mpOpen}}" class="mask" bindtap="onMpClose">
+    <view class="sheet mp-sheet" catchtap="noop">
+      <view class="sheet-title">选择账单月份</view>
+      <view class="mp-sec muted">年份</view>
+      <view class="mp-years">
+        <view wx:for="{{mpYears}}" wx:key="*this" class="mp-year {{mpYear === item ? 'on' : ''}}" bindtap="onMpYear" data-y="{{item}}">{{item}}</view>
+      </view>
+      <view class="mp-sec muted">月份 <text class="mp-tip">浅蓝底 = 有账单</text></view>
+      <view class="mp-months">
+        <view wx:for="{{mpMonths}}" wx:key="m"
+          class="mp-m {{item.on ? 'on' : ''}} {{item.has ? 'has' : ''}} {{item.off ? 'off' : ''}}"
+          bindtap="onMpMonth" data-m="{{item.m}}" data-off="{{item.off}}">{{item.m}}</view>
+      </view>
+    </view>
+  </view>
+
+</view>
+
+<!-- ═══════════ 1.1.1-F3：攒钱罐选择行 ═══════════
+     支出「从罐出」/ 收入「存进罐」用的是同一个模板：
+     两处记账表单（子视图 + 弹层手动 Tab）与账单编辑弹层，四处渲染一次写完。
+     模型是贴标签不是搬钱——账照常记、余额照常算，罐的 saved 由关联流水派生。 -->
+<template name="savingPick">
+  <block wx:if="{{opts.length}}">
+    <view class="form-row">
+      <text class="muted">{{to ? '存进罐' : '从罐出'}}</text>
+      <view class="acc-chips-sm">
+        <view class="acc-chip {{cur === '' ? 'on' : ''}}" bindtap="onSavingPick" data-k="{{to ? 'to' : 'from'}}" data-id="">不使用</view>
+        <view wx:for="{{opts}}" wx:key="id" class="acc-chip {{cur === item.id ? 'on' : ''}}" bindtap="onSavingPick" data-k="{{to ? 'to' : 'from'}}" data-id="{{item.id}}">{{item.name}}</view>
+      </view>
+    </view>
+    <view wx:if="{{hint}}" class="tip muted svp-hint">{{hint}}</view>
+  </block>
+</template>

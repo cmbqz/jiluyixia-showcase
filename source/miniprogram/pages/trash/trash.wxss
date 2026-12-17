@@ -1,0 +1,23 @@
+/* 回收站（改版3） */
+.page-pad { padding: 24rpx 32rpx 60rpx; }
+
+.trash-item { padding: 20rpx 4rpx; border-bottom: 1rpx dashed var(--line); }
+.trash-row { display: flex; align-items: center; gap: 14rpx; }
+.trash-tag {
+  flex-shrink: 0; font-size: 20rpx; color: var(--cyan);
+  background: var(--cyan-bg); border: 1rpx solid var(--cyan-line);
+  border-radius: 6rpx; padding: 2rpx 12rpx;
+}
+.trash-text { flex: 1; font-size: 26rpx; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trash-amount { flex-shrink: 0; font-size: 26rpx; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* P3-3 修正：收支配色（与 ledger.wxss 同口径），页面级 wxss 不跨页级联须本页定义 */
+.v-income { color: var(--green); }
+.v-expense { color: var(--red); }
+.trash-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 10rpx; font-size: 20rpx;
+}
+.trash-actions { display: flex; gap: 12rpx; }
+.t-btn { border-radius: 999rpx; padding: 6rpx 22rpx; font-size: 22rpx; }
+.t-btn.restore { color: var(--accent); background: var(--panel-2); border: 1rpx solid var(--line-hi); }
+.t-btn.purge { color: var(--red); background: var(--red-bg); border: 1rpx solid var(--red-line); }

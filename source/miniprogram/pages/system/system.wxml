@@ -1,0 +1,18 @@
+<view class="page-pad {{themeClass}}">
+
+  <view class="panel">
+    <view class="sec-title">智能解析</view>
+    <view class="set-row" bindtap="onToggleAI">
+      <view class="set-main">
+        <view class="set-name">AI 智能解析</view>
+        <view class="set-sub">用于「一句话记录」的语义理解</view>
+      </view>
+      <text class="set-val">{{aiOn ? "已开启" : "已关闭"}}</text>
+    </view>
+    <view class="tip muted">关闭后只用本地规则引擎，不联网也能记；开启后本地规则先跑，本地认不出才请 AI 帮忙，AI 失败会自动兜底，不会丢记录</view>
+  </view>
+
+  <!-- 2026-10-25 用户：原「没放在这里的两项」说明块已删——解释别处有什么，
+       对使用者没有价值，只是占地方。位置与主题在设置页第一层就能看到。 -->
+
+</view>

@@ -1,0 +1,33 @@
+{
+  "__usePrivacyCheck__": true,
+  "pages": [
+    "pages/home/home",
+    "pages/ledger/ledger",
+    "pages/tasks/tasks",
+    "pages/stats/stats",
+    "pages/profile/profile",
+    "pages/calendar/calendar",
+    "pages/morning/morning",
+    "pages/theme/theme",
+    "pages/figure/figure",
+    "pages/trash/trash",
+    "pages/habits/habits",
+    "pages/schedule/schedule",
+    "pages/saving/saving",
+    "pages/settings/settings",
+    "pages/location/location",
+    "pages/data/data",
+    "pages/billimport/billimport",
+    "pages/system/system",
+    "pages/icons/icons"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#F2F6FC",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "记录一夏",
+    "backgroundColor": "#F2F6FC"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

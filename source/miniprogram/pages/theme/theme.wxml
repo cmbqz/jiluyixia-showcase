@@ -1,0 +1,27 @@
+<view class="page-pad {{themeClass}}">
+
+  <view class="panel">
+    <view class="sec-title">主题</view>
+    <view
+      wx:for="{{themes}}"
+      wx:key="key"
+      class="theme-row {{item.key === curKey ? 'active' : ''}} {{!item.active ? 'locked' : ''}}"
+      bindtap="onThemeTap"
+      data-key="{{item.key}}"
+    >
+      <view class="swatch {{item.key}}">
+        <view class="sw-dot d1"></view>
+        <view class="sw-dot d2"></view>
+        <view class="sw-dot d3"></view>
+      </view>
+      <view class="theme-main">
+        <view class="theme-name">{{item.name}}</view>
+        <view class="theme-desc muted">{{item.desc}}</view>
+      </view>
+      <view wx:if="{{item.key === curKey}}" class="badge">使用中</view>
+      <view wx:elif="{{!item.active}}" class="badge soon">敬请期待</view>
+    </view>
+    <view class="tip muted">切换主题将改变全局配色与氛围；当前版本先上架「青空白昼」，其余主题后续更新</view>
+  </view>
+
+</view>

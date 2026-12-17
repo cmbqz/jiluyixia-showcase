@@ -1,0 +1,9 @@
+{
+  "name": "aiFigure",
+  "version": "1.0.0",
+  "description": "上传照片生成专属 Q 版分身：视觉大模型 提特征 + 文生图模型 生图 + 云存储",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

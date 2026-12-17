@@ -1,0 +1,474 @@
+<view class="page-pad {{themeClass}}">
+
+  <!-- 分段（2026-10-25 用户选 A）：一屏只显示一段，切换不跳页。
+       待办页原有 6 个区块，纵向堆叠必然要一直往下拉；分段是唯一能"一屏装下"的做法。 -->
+  <view class="seg-bar">
+    <view class="seg-item {{seg === 'today' ? 'on' : ''}}" bindtap="onSeg" data-seg="today">今天</view>
+    <view class="seg-item {{seg === 'all' ? 'on' : ''}}" bindtap="onSeg" data-seg="all">全部</view>
+    <view class="seg-item {{seg === 'habit' ? 'on' : ''}}" bindtap="onSeg" data-seg="habit">习惯</view>
+  </view>
+
+  <block wx:if="{{seg === 'today'}}">
+
+  <!-- 日历小按键（细链接，不再占整块面板） -->
+  <view class="cal-link" bindtap="goCalendar">📅 月历视图 · 点某天看当天账单与待办 ›</view>
+
+  <!-- 今日面板：进度可视化（参考滴答清单） -->
+  <view class="panel">
+    <view class="sec-title">今日待办 · {{todayLabel}} <text class="muted cnt">全部 {{allCount}} 项</text></view>
+    <view class="prog"><view class="prog-inner" style="width: {{todayPercent}}%;"></view></view>
+    <view class="prog-sub muted">今日修行 {{doneCount}}/{{todayList.length}} 项 · {{todayPercent}}%</view>
+    <view wx:if="{{!todayList.length}}" class="empty muted">今天没有到期待办，去下面新建或导入模板吧</view>
+    <block wx:for="{{todayList}}" wx:key="id">
+      <view wx:if="{{index === doneStart && item.done}}" class="done-divider muted" bindtap="toggleDone">已完成 · {{doneCount}} {{showDone ? "▴" : "▾"}}</view>
+      <view wx:if="{{showDone || !item.done}}" class="swipe-cell">
+        <!-- 2026-10-30 真机 V1.1 C-08：左滑露出删除。长按菜单保留，两条路都在。 -->
+        <view class="swipe-del" catchtap="onDelete" data-id="{{item.id}}" data-text="{{item.text}}">删除</view>
+        <view class="task-row {{item.done ? 'row-done' : ''}} {{flashId === item.id ? 'flash' : ''}}" style="transform: translateX({{sxMap[item.id] || 0}}rpx)"
+          bindtouchstart="onSwipeStart" bindtouchmove="onSwipeMove" bindtouchend="onSwipeEnd" bindtouchcancel="onSwipeEnd"
+          bindtap="onEditTap" data-id="{{item.id}}"
+          bindlongpress="onDelete" data-text="{{item.text}}">
+          <view class="check {{item.done ? 'done' : ''}}" catchtap="onToggle" data-id="{{item.id}}">{{item.done ? "✓" : ""}}</view>
+          <view class="task-main">
+            <view class="task-text {{item.done ? 'strike' : ''}}">{{item.text}}</view>
+            <view wx:if="{{item.sub}}" class="task-sub muted">{{item.sub}}</view>
+            <view wx:if="{{item.note}}" class="task-note">📝 {{item.note}}</view>
+          </view>
+          <view wx:if="{{item.repeat && !item.done}}" class="chip" catchtap="onToggle" data-id="{{item.id}}">打卡</view>
+          <view wx:elif="{{item.repeat && item.done}}" class="chip done-chip">今日已打卡</view>
+        </view>
+      </view>
+    </block>
+    <view wx:if="{{todayList.length}}" class="tip muted">点圆圈完成/撤销；点内容修改；左滑或长按删除</view>
+  </view>
+
+  </block>
+
+  <!-- 全部待办段 -->
+  <block wx:if="{{seg === 'all'}}">
+  <!-- 全部待办：收录后立即可见 -->
+  <view class="panel">
+    <view class="sec-title" bindtap="toggleAll">全部待办 · {{allCount}}<!-- 2026-11-01 用户 A4：逾期条数提到标题上——「全部待办」默认是收起的，
+      不收起来时也该看得见「有 3 条已经过了日子」，否则用户以为没有记录 -->
+      <text wx:if="{{overdueCount}}" class="od-badge sec-od">逾期 {{overdueCount}}</text> <text class="muted cnt">{{showAll ? "收起 ▲" : "展开 ▼"}}</text></view>
+    <view wx:if="{{showAll}}">
+      <view wx:if="{{!allList.length}}" class="empty muted">还没有待办，先在下面收录一条吧</view>
+      <block wx:for="{{allList}}" wx:key="id">
+        <view wx:if="{{index === allDoneStart && item.done}}" class="done-divider muted" bindtap="toggleDone">已完成 · {{allList.length - allDoneStart}} {{showDone ? "▴" : "▾"}}</view>
+        <view wx:if="{{showDone || !item.done}}" class="swipe-cell">
+          <view class="swipe-del" catchtap="onDelete" data-id="{{item.id}}" data-text="{{item.text}}">删除</view>
+          <view class="task-row {{item.done ? 'row-done' : ''}} {{flashId === item.id ? 'flash' : ''}}" style="transform: translateX({{sxMap[item.id] || 0}}rpx)"
+            bindtouchstart="onSwipeStart" bindtouchmove="onSwipeMove" bindtouchend="onSwipeEnd" bindtouchcancel="onSwipeEnd"
+            bindtap="onEditTap" data-id="{{item.id}}"
+            bindlongpress="onDelete" data-text="{{item.text}}">
+            <view class="check {{item.done ? 'done' : ''}}" catchtap="onToggle" data-id="{{item.id}}">{{item.done ? "✓" : ""}}</view>
+            <view class="task-main">
+              <!-- 1.2.0：这里说到期日（今天/明天/11/03/逾期 N 天/未排期），逾期标红 -->
+              <!-- 2026-11-01 用户 A4：逾期的要在名字后面挂一个小标号「逾期」，不用自己读日期判断 -->
+              <view class="task-text {{item.done ? 'strike' : ''}}">{{item.text}}<text wx:if="{{item.overdue && !item.done}}" class="od-badge">逾期</text></view>
+              <view class="task-sub muted {{item.overdue ? 'overdue' : ''}}">{{item.sub}}</view>
+              <view wx:if="{{item.note}}" class="task-note">📝 {{item.note}}</view>
+            </view>
+            <view wx:if="{{item.repeat && !item.done}}" class="chip" catchtap="onToggle" data-id="{{item.id}}">打卡</view>
+          </view>
+        </view>
+      </block>
+      <view class="tip muted">今日面板只显示今天到期的；其他日子到期或循环待办都在这里，到期日当天进入今日面板</view>
+      <view class="tip muted">点左侧圆圈＝做完，再点一次＝撤销（标错了可以改回来）；左滑或长按整行＝删除</view>
+    </view>
+  </view>
+  <!-- 周视图 · 长期安排表（2026-10-25 并入「全部」段：周安排与全部待办本来都是查列表，
+       拆成两个分段是重复入口） -->
+  <view class="panel">
+    <view class="sec-title" bindtap="onWeekToggle">长期安排 · 周视图 <text class="muted cnt">{{showWeek ? "收起 ▲" : "展开 ▼"}}</text></view>
+    <view wx:if="{{showWeek}}">
+      <view class="week-strip">
+        <view wx:for="{{weekDays}}" wx:key="key" class="wday {{weekSelIdx === index ? 'on' : ''}} {{item.isToday ? 'today' : ''}}"
+          bindtap="onWeekSel" data-idx="{{index}}">
+          <view class="wday-ch">{{item.ch}}</view>
+          <view class="wday-date">{{item.date}}</view>
+        </view>
+      </view>
+      <view wx:if="{{!weekTasks.length}}" class="empty muted">这一天没有安排</view>
+      <view wx:for="{{weekTasks}}" wx:key="id" class="task-row" bindtap="onEditTap" data-id="{{item.id}}"
+        bindlongpress="onDelete" data-id="{{item.id}}" data-text="{{item.text}}">
+        <view class="check {{item.done ? 'done' : ''}}" catchtap="onToggle" data-id="{{item.id}}">{{item.done ? "✓" : ""}}</view>
+        <view class="task-main">
+          <view class="task-text {{item.done ? 'strike' : ''}}">{{item.text}}</view>
+          <view wx:if="{{item.sub}}" class="task-sub muted">{{item.sub}}</view>
+          <view wx:if="{{item.note}}" class="task-note">📝 {{item.note}}</view>
+        </view>
+        <view wx:if="{{item.repeat && !item.done}}" class="chip" catchtap="onToggle" data-id="{{item.id}}">打卡</view>
+      </view>
+      <view class="tip muted">点待办可修改内容/时间/规则；长按删除</view>
+    </view>
+  </view>
+  </block>
+
+  <!-- 一句话新建（只在「今天」段：这是主入口，其他段不重复摆一份） -->
+  <block wx:if="{{seg === 'today'}}">
+  <view class="panel">
+    <view class="sec-title">新建待办</view>
+    <view class="quick-row">
+      <input class="quick-input" placeholder="如：周一三五背单词 / 8点到10点自习 / 每3小时喂奶" placeholder-class="ph"
+        value="{{input}}" confirm-type="done" bindinput="onInput" bindconfirm="onQuickAdd" />
+      <!-- W-bugfix(用户10-19)：收录改原生 button——真机 input 聚焦键盘顶起时 view 的 tap 偶发丢失（触摸坐标偏移），button 原生组件触发更可靠且有按压反馈 -->
+      <button class="quick-btn" hover-class="quick-btn-hover" bindtap="onQuickAdd">收录</button>
+    </view>
+    <view class="tip muted">支持指定日期（单次选哪一天）、循环（每天/每周几/隔N小时）与时间段；其他交给智能解析</view>
+    <view class="link-row muted" bindtap="toggleForm">{{showForm ? "收起详细设置 ▲" : "详细设置（规则/时间段/长期范围）▼"}}</view>
+
+    <view wx:if="{{showForm}}" class="form">
+      <view class="form-row">
+        <text class="muted">内容</text>
+        <input class="form-input" value="{{formText}}" bindinput="onFormText" placeholder="待办内容" placeholder-class="ph" />
+      </view>
+      <view class="rule-row">
+        <view class="rule {{formRepeat === 'none' ? 'on' : ''}}" bindtap="onFormRepeat" data-r="none">单次</view>
+        <view class="rule {{formRepeat === 'daily' ? 'on' : ''}}" bindtap="onFormRepeat" data-r="daily">每天</view>
+        <view class="rule {{formRepeat === 'weekly' ? 'on' : ''}}" bindtap="onFormRepeat" data-r="weekly">每周几</view>
+        <view class="rule {{formRepeat === 'interval' ? 'on' : ''}}" bindtap="onFormRepeat" data-r="interval">隔N小时</view>
+        <view class="rule {{formRepeat === 'range' ? 'on' : ''}}" bindtap="onFormRepeat" data-r="range">长期</view>
+      </view>
+      <view wx:if="{{formRepeat === 'weekly'}}" class="week-row">
+        <view wx:for="{{weekChips}}" wx:key="val" class="wchip {{item.on ? 'on' : ''}}" bindtap="onWeekChip" data-val="{{item.val}}">{{item.ch}}</view>
+      </view>
+      <view wx:if="{{formRepeat === 'interval'}}" class="form-row">
+        <text class="muted">间隔小时</text>
+        <input class="form-input sm" type="number" value="{{formHours}}" bindinput="onFormHours" />
+      </view>
+      <!-- 1.2.0（用户 10-28）：单次待办可以选择「哪一天」。
+           原来只有「今天 + 时刻」，想写条 11 月 3 号的事只能靠自然语言碰运气。 -->
+      <view wx:if="{{formRepeat === 'none'}}" class="form-row">
+        <text class="muted">日期</text>
+        <picker mode="date" value="{{formDate}}" bindchange="onFormDate">
+          <view class="form-input time">{{formDate || "今天"}}</view>
+        </picker>
+        <text class="muted">不选＝今天</text>
+      </view>
+      <!-- 1.2.0：起止对所有类型开放（用户：无论什么类型都允许选开始和结束时间）。
+           长期必填开始；每天/每周几选填，不填＝不限期限。 -->
+      <view wx:if="{{formRepeat === 'range' || formRepeat === 'daily' || formRepeat === 'weekly'}}" class="form-row">
+        <text class="muted">{{formRepeat === 'range' ? '期限' : '起止'}}</text>
+        <picker mode="date" value="{{formFrom}}" bindchange="onFormFrom">
+          <view class="form-input time">{{formFrom || (formRepeat === 'range' ? "开始日期" : "开始(可选)")}}</view>
+        </picker>
+        <text class="muted">至</text>
+        <picker mode="date" value="{{formTo}}" bindchange="onFormTo">
+          <view class="form-input time">{{formTo || (formRepeat === 'range' ? "结束日期" : "结束(可选)")}}</view>
+        </picker>
+      </view>
+      <view wx:if="{{formRepeat !== 'interval'}}" class="form-row">
+        <text class="muted">时间</text>
+        <picker mode="time" value="{{formTime}}" bindchange="onFormTime">
+          <view class="form-input time">{{formTime}}</view>
+        </picker>
+        <text class="muted">至</text>
+        <picker mode="time" value="{{formEndTime}}" bindchange="onFormEndTime">
+          <view class="form-input time {{formEndTime ? '' : 'dim'}}">{{formEndTime || "结束(可选)"}}</view>
+        </picker>
+      </view>
+      <view class="btn-main" bindtap="onFormSave">保存待办</view>
+    </view>
+  </view>
+
+  <!-- 我的日程（日程方案第一批：模板库升级为「日程」功能，旧模板弹层代码保留可回滚） -->
+  <view class="panel sched-card" bindtap="goSchedule">
+    <view class="sec-title">我的日程 <text class="muted cnt">{{schedName || "课表 / 班表"}} ›</text></view>
+    <view class="sched-hint muted">{{schedHint}}</view>
+  </view>
+  </block>
+  <!-- 习惯段（2026-10-25 用户：习惯内置到待办里，不跳独立页）：
+       新建输入框 + 打卡 + 改频率都在这一段；底部链接去看 30 天热力。 -->
+  <block wx:if="{{seg === 'habit'}}">
+    <view class="panel">
+      <view class="sec-title">习惯打卡
+        <text class="muted cnt" wx:if="{{habit.hasAny}}">今日 {{habit.todayCount}}/{{habit.dueCount}}</text>
+        <!-- 用户 D：入口从底部挪到标题行，习惯多了不用一直往下拉 -->
+        <text wx:if="{{habit.hasAny}}" class="link-inline" bindtap="goHabits">热力与统计 ›</text>
+      </view>
+
+      <view class="quick-row">
+        <input class="quick-input" placeholder="添加习惯，如 跑步 / 背单词" placeholder-class="ph"
+          value="{{habitInput}}" bindinput="onHabitInput" confirm-type="done" bindconfirm="onHabitAdd" />
+        <button class="quick-btn" hover-class="quick-btn-hover" bindtap="onHabitAdd">添加</button>
+      </view>
+      <view class="tip muted">添加即计入今天的打卡——习惯靠记录存在，没有单独的「新建」概念</view>
+      <!-- 个人词库（2026-10-25）：让用户看得见"它学到了什么"，并且能清除 -->
+      <view wx:if="{{learned.total}}" class="tip muted">
+        已学会 {{learned.learned}} 个你自己的习惯词<text wx:if="{{learned.pending}}">（{{learned.pending}} 个还差一次确认）</text>
+        <text class="learn-clear" catchtap="onClearLearned">清除</text>
+      </view>
+      <view class="link-row muted" bindtap="toggleHabitForm">{{habitForm ? "收起详细设置 ▲" : "详细设置（频率 / 起始日 / 目标天数 / 备注）▼"}}</view>
+
+      <!-- 详细设置（用户 10-25：像待办一样能设信息、天数） -->
+      <view wx:if="{{habitForm}}" class="form">
+        <view class="form-row">
+          <text class="muted">名称</text>
+          <input class="form-input" value="{{hfName}}" bindinput="onHfName" placeholder="如 跑步" placeholder-class="ph" />
+        </view>
+        <view class="form-row" bindtap="onHfFreq">
+          <text class="muted">频率</text>
+          <text class="hf-val">{{hfFreqLabel}} ›</text>
+        </view>
+        <view class="form-row">
+          <text class="muted">开始日期</text>
+          <picker mode="date" value="{{hfStart}}" bindchange="onHfStart">
+            <view class="form-input time">{{hfStart || "今天"}}</view>
+          </picker>
+        </view>
+        <view class="form-row">
+          <text class="muted">目标天数</text>
+          <input class="form-input sm" type="number" value="{{hfGoal}}" bindinput="onHfGoal" placeholder="选填" placeholder-class="ph" />
+        </view>
+        <view class="form-row">
+          <text class="muted">备注</text>
+          <input class="form-input" value="{{hfNote}}" bindinput="onHfNote" placeholder="选填，如 每次 30 分钟" placeholder-class="ph" />
+        </view>
+        <view wx:if="{{hfOrig}}" class="form-row">
+          <text class="muted">补卡</text>
+          <picker mode="date" value="{{hfBackfill}}" bindchange="onHfBackfill">
+            <view class="form-input time">{{hfBackfill || "选一天补打卡"}}</view>
+          </picker>
+        </view>
+        <view class="btn-main" bindtap="onHabitSave">{{hfOrig ? "保存修改" : "建立习惯"}}</view>
+        <view wx:if="{{hfOrig}}" class="btn-del" bindtap="onHabitDelete">删除这个习惯</view>
+      </view>
+
+      <view wx:if="{{!habit.hasAny}}" class="empty muted">还没有习惯，上面输入一个就能开始</view>
+
+      <view wx:for="{{habit.list}}" wx:key="name" wx:for-item="h" class="hb-row">
+        <view class="check {{h.todayDone ? 'done' : ''}} {{h.dueToday ? '' : 'off'}}"
+          catchtap="onHabitToggle" data-name="{{h.name}}">{{h.todayDone ? "✓" : ""}}</view>
+        <view class="task-main" catchtap="onHabitDetail" data-name="{{h.name}}">
+          <view class="task-text {{h.todayDone ? 'strike' : ''}}">{{h.name}}</view>
+          <view class="task-sub muted">{{h.freqLabel}}<text wx:if="{{h.goal}}"> · {{h.doneDays}}/{{h.goal}} 天</text><text wx:elif="{{h.doneDays}}"> · 已坚持 {{h.doneDays}} 天</text><text wx:if="{{h.streak}}"> · 连击 {{h.streak}}</text><text wx:if="{{!h.dueToday}}"> · 今天不用</text></view>
+          <view wx:if="{{h.note}}" class="task-note">📝 {{h.note}}</view>
+        </view>
+        <text class="set-arrow" catchtap="onHabitFreq" data-name="{{h.name}}">›</text>
+      </view>
+
+
+    </view>
+  </block>
+
+  <!-- 模板弹层：两级编辑——轻列表态 -->
+  <view wx:if="{{activeTpl && tplEditIdx === null}}" class="mask" bindtap="closeTpl">
+    <view class="sheet" catchtap="stopTplBubble">
+      <view class="sheet-title">{{activeTpl.icon}} {{activeTpl.name}}</view>
+      <view class="muted sheet-desc">{{activeTpl.desc}} · 点一条进入编辑</view>
+
+      <!-- 学期制设置（所有模板通用） -->
+      <view class="term-panel">
+        <view class="term-row">
+          <text class="muted term-label">第一周</text>
+          <picker mode="date" value="{{activeTpl.termStart}}" catchchange="onTermStart">
+            <view class="time-pill {{activeTpl.termStart ? '' : 'dim'}}">{{activeTpl.termStart || "选开始日期"}}</view>
+          </picker>
+          <text class="muted">共</text>
+          <view wx:for="{{[12, 16, 18, 20]}}" wx:for-item="w" wx:key="*this"
+            class="wchip {{activeTpl.termWeeks === w ? 'on' : ''}}" catchtap="onTermWeeks" data-w="{{w}}">{{w}}周</view>
+        </view>
+        <view class="muted term-hint">设定后，各条目只在第 1 ~ 结课周内出现（点条目可单独改起止周）</view>
+      </view>
+
+      <!-- 拍课表：教务截图自动识别 → 回填列表核对（W8-1：选图后先裁剪再上传） -->
+      <view class="tpl-scan" bindtap="onScanTpl">📷 拍课表 / 选教务截图，自动识别填入</view>
+      <view class="muted tpl-scan-hint">拍照建议：正对屏幕 · 填满画面 · 避开反光（选图后可先裁剪）</view>
+
+      <!-- W8-2 粘贴课表文字：OCR 的确定性兜底，按行解析回填 -->
+      <view class="tpl-scan" bindtap="onKcbPasteToggle">📋 粘贴课表文字，按行导入</view>
+      <view wx:if="{{kcbPasteOpen}}" class="kcb-paste">
+        <textarea class="kcb-paste-ta" value="{{kcbPasteText}}" bindinput="onKcbPasteInput"
+          maxlength="2000" auto-height
+          placeholder="每行一条，格式：周几 + 时间 + 课名&#10;例：每周二 08:00到11:40 软件项目综合实训（1-16周 实一-C601.1）&#10;例：周三 10:00到11:40 软件项目管理 1-16周" />
+        <view class="kcb-paste-actions">
+          <view class="btn-ghost kcb-paste-btn" catchtap="onKcbPasteClear">清空</view>
+          <view class="btn-ghost kcb-paste-btn" catchtap="onKcbCopyPrompt">✨ 提示词</view>
+          <view class="btn-ghost kcb-paste-btn" catchtap="onKcbReadClip">读剪贴板</view>
+          <view class="btn-main kcb-paste-btn" catchtap="onKcbPasteParse">解析</view>
+        </view>
+        <view class="muted tpl-scan-hint">文字哪里来：① 点「✨ 提示词」复制一段话，发给你自己的 AI（豆包/元宝/Kimi 都行）附上课表截图，把它回的整段粘回来；② 在微信里长按课表截图 →「提取文字」→ 全选复制 → 点「读剪贴板」；③ 电脑上打开教务网页，也能选中课表表格直接复制</view>
+        <view class="muted tpl-scan-hint">「N-M周」自动设为起止周；教室号自动进备注；缺星期的条目会显示「未设星期（不会提醒）」，点开补上即可</view>
+      </view>
+
+      <view wx:for="{{activeTpl.items}}" wx:key="index" class="tpl-row-item" bindtap="openTplEdit" data-index="{{index}}">
+        <text class="muted tri-no">{{index + 1}}</text>
+        <view class="tri-main">
+          <view class="tri-name">{{item.text}}</view>
+          <view class="muted tri-sub">{{item.sub}}</view>
+        </view>
+        <text class="muted tri-pen" catchtap="openTplEdit" data-index="{{index}}">✏️</text>
+      </view>
+      <view wx:if="{{!activeTpl.items.length}}" class="muted tri-empty">模板已清空，点下方「＋ 加一条」补内容</view>
+
+      <view class="tpl-add muted" bindtap="onTplAdd">＋ 加一条</view>
+      <view class="sheet-actions">
+        <view class="btn-ghost" bindtap="closeTpl">取消</view>
+        <view class="btn-main" bindtap="importTpl">导入（{{activeTpl.items.length}} 项）</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模板弹层：单条编辑表单 -->
+  <view wx:if="{{activeTpl && tplEditIdx !== null}}" class="mask" bindtap="backTplList">
+    <view class="sheet" catchtap="stopTplBubble">
+      <view class="sheet-title">第 {{tplEditIdx + 1}} 条</view>
+      <view class="muted sheet-desc">改完点底部「返回列表」，再统一导入</view>
+
+      <view class="form-row">
+        <text class="muted">名称</text>
+        <input class="sheet-input" value="{{activeTpl.items[tplEditIdx].text}}" placeholder="课程 / 事项名称"
+          bindinput="onTplText" />
+      </view>
+      <view class="form-row">
+        <text class="muted">老师</text>
+        <input class="sheet-input" value="{{activeTpl.items[tplEditIdx].teacher}}" placeholder="老师（选填）"
+          bindinput="onTplTeacher" />
+      </view>
+      <view class="form-row">
+        <text class="muted">备注</text>
+        <input class="sheet-input" value="{{activeTpl.items[tplEditIdx].note}}" placeholder="教室 / 备注（选填）"
+          bindinput="onTplNote" />
+      </view>
+      <view class="form-row">
+        <text class="muted">周次</text>
+        <picker mode="selector" range="{{activeTpl.startWeekOpts}}"
+          value="{{(activeTpl.items[tplEditIdx].startWeek || 1) - 1}}" catchchange="onTplStartWeek">
+          <view class="time-pill {{activeTpl.termStart && activeTpl.items[tplEditIdx].startWeek > 1 ? '' : 'dim'}}">第 {{activeTpl.items[tplEditIdx].startWeek || 1}} 周</view>
+        </picker>
+        <text class="muted">~</text>
+        <picker mode="selector" range="{{activeTpl.endWeekOpts}}"
+          value="{{(activeTpl.items[tplEditIdx].endWeek || activeTpl.termWeeks) - 1}}" catchchange="onTplEndWeek">
+          <view class="time-pill {{activeTpl.termStart && activeTpl.items[tplEditIdx].endWeek && activeTpl.items[tplEditIdx].endWeek < activeTpl.termWeeks ? '' : 'dim'}}">第 {{activeTpl.items[tplEditIdx].endWeek || activeTpl.termWeeks}} 周</view>
+        </picker>
+      </view>
+      <view wx:if="{{!activeTpl.termStart}}" class="muted term-hint form-hint">周次需先在列表顶部设「第一周开始日期」才生效；未设则整个学期都出现</view>
+
+      <view class="rule-row sm">
+        <view class="rule {{activeTpl.items[tplEditIdx].rule === 'none' ? 'on' : ''}}" catchtap="onTplRule" data-r="none">单次</view>
+        <view class="rule {{activeTpl.items[tplEditIdx].rule === 'daily' ? 'on' : ''}}" catchtap="onTplRule" data-r="daily">每天</view>
+        <view class="rule {{activeTpl.items[tplEditIdx].rule === 'weekly' ? 'on' : ''}}" catchtap="onTplRule" data-r="weekly">每周几</view>
+        <view class="rule {{activeTpl.items[tplEditIdx].rule === 'interval' ? 'on' : ''}}" catchtap="onTplRule" data-r="interval">隔N小时</view>
+      </view>
+      <view wx:if="{{activeTpl.items[tplEditIdx].rule === 'weekly'}}" class="week-row">
+        <view wx:for="{{activeTpl.items[tplEditIdx].weekChips}}" wx:for-item="wc" wx:key="val"
+          class="wchip {{wc.on ? 'on' : ''}}" catchtap="onTplWeekChip" data-val="{{wc.val}}">{{wc.ch}}</view>
+      </view>
+      <view wx:if="{{activeTpl.items[tplEditIdx].rule === 'weekly'}}" class="week-row">
+        <view class="wchip {{!activeTpl.items[tplEditIdx].parity ? 'on' : ''}}" catchtap="onTplParity" data-p="">每周</view>
+        <view class="wchip {{activeTpl.items[tplEditIdx].parity === 'odd' ? 'on' : ''}}" catchtap="onTplParity" data-p="odd">单周</view>
+        <view class="wchip {{activeTpl.items[tplEditIdx].parity === 'even' ? 'on' : ''}}" catchtap="onTplParity" data-p="even">双周</view>
+      </view>
+      <view wx:if="{{activeTpl.items[tplEditIdx].rule === 'interval'}}" class="week-row">
+        <view wx:for="{{[1, 2, 3, 4]}}" wx:for-item="h" wx:key="*this"
+          class="wchip {{activeTpl.items[tplEditIdx].hours === h ? 'on' : ''}}" catchtap="onTplHour" data-h="{{h}}">{{h}}小时</view>
+      </view>
+      <view wx:if="{{activeTpl.items[tplEditIdx].rule !== 'interval'}}" class="tei-time">
+        <picker mode="time" value="{{activeTpl.items[tplEditIdx].start}}" catchchange="onTplStart">
+          <view class="time-pill">{{activeTpl.items[tplEditIdx].start || "开始"}}</view>
+        </picker>
+        <text class="muted">~</text>
+        <picker mode="time" value="{{activeTpl.items[tplEditIdx].end}}" catchchange="onTplEnd">
+          <view class="time-pill {{activeTpl.items[tplEditIdx].end ? '' : 'dim'}}">{{activeTpl.items[tplEditIdx].end || "结束"}}</view>
+        </picker>
+      </view>
+
+      <view class="sheet-actions">
+        <view class="btn-ghost danger" catchtap="onTplDel">删除本条</view>
+        <view class="btn-ghost" catchtap="backTplList">‹ 返回列表</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 待办编辑弹层 -->
+  <view wx:if="{{edit}}" class="mask" bindtap="closeEdit">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-title">编辑待办</view>
+      <view class="muted sheet-desc">{{edit.sub || "无循环"}}</view>
+
+      <view class="form-row">
+        <text class="muted">内容</text>
+        <input class="form-input" value="{{edit.text}}" bindinput="onEditText" />
+      </view>
+      <view class="form-row">
+        <text class="muted">备注</text>
+        <input class="form-input" value="{{edit.note}}" bindinput="onEditNote" placeholder="选填，如：带教材 P32" placeholder-class="ph" />
+      </view>
+      <view class="form-row" wx:if="{{edit.canRemind}}">
+        <text class="muted">提醒</text>
+        <view class="remind-toggle {{edit.remind ? 'on' : ''}}" bindtap="onEditRemind">
+          {{edit.remind ? '已开 · 到点推送' : '关闭 · 点击开启'}}
+        </view>
+      </view>
+      <view class="rule-row six">
+        <view class="rule {{edit.mode === 'none' ? 'on' : ''}}" bindtap="onEditRepeat" data-r="none">单次</view>
+        <view class="rule {{edit.mode === 'daily' ? 'on' : ''}}" bindtap="onEditRepeat" data-r="daily">每天</view>
+        <view class="rule {{edit.mode === 'weekly' ? 'on' : ''}}" bindtap="onEditRepeat" data-r="weekly">每周几</view>
+        <!-- 2026-11-01 真机 A8：月循环原来没有选项，打开编辑时「单次」高亮，
+             直接保存会把「每月交房租」静默改成单次。 -->
+        <view class="rule {{edit.mode === 'monthly' ? 'on' : ''}}" bindtap="onEditRepeat" data-r="monthly">每月</view>
+        <view class="rule {{edit.mode === 'interval' ? 'on' : ''}}" bindtap="onEditRepeat" data-r="interval">隔N小时</view>
+        <view class="rule {{edit.mode === 'range' ? 'on' : ''}}" bindtap="onEditRepeat" data-r="range">长期</view>
+      </view>
+      <view wx:if="{{edit.mode === 'monthly'}}" class="form-row">
+        <text class="muted">几号</text>
+        <input class="form-input sm" type="number" value="{{edit.monthDay}}" bindinput="onEditMonthDay" />
+        <text class="muted">每月这一天</text>
+      </view>
+      <view wx:if="{{edit.mode === 'weekly'}}" class="week-row">
+        <view wx:for="{{edit.weekChips}}" wx:key="val" class="wchip {{item.on ? 'on' : ''}}" bindtap="onEditWeekChip" data-val="{{item.val}}">{{item.ch}}</view>
+      </view>
+      <view wx:if="{{edit.mode === 'interval'}}" class="form-row">
+        <text class="muted">间隔小时</text>
+        <input class="form-input sm" type="number" value="{{edit.hours}}" bindinput="onEditHours" />
+      </view>
+      <view wx:if="{{edit.mode === 'range'}}" class="form-row">
+        <text class="muted">期限</text>
+        <picker mode="date" value="{{edit.from}}" bindchange="onEditFrom">
+          <view class="form-input time">{{edit.from || "开始日期"}}</view>
+        </picker>
+        <text class="muted">至</text>
+        <picker mode="date" value="{{edit.to}}" bindchange="onEditTo">
+          <view class="form-input time">{{edit.to || "结束日期"}}</view>
+        </picker>
+      </view>
+      <!-- 1.2.0 待办补强（2026-10-30 用户）：单次待办可改日期。
+           原来这里没有日期入口，点开详情只能改时间，日期是死的。 -->
+      <view wx:if="{{edit.mode === 'none'}}" class="form-row">
+        <text class="muted">日期</text>
+        <picker mode="date" value="{{edit.dateStr}}" bindchange="onEditDate">
+          <view class="form-input time {{edit.dateStr ? '' : 'dim'}}">{{edit.dateStr || "未排期 · 点此选择"}}</view>
+        </picker>
+      </view>
+      <!-- 循环待办可限定起止区间（不填＝一直生效） -->
+      <view wx:if="{{edit.mode === 'daily' || edit.mode === 'weekly'}}" class="form-row">
+        <text class="muted">期限</text>
+        <picker mode="date" value="{{edit.from}}" bindchange="onEditFrom">
+          <view class="form-input time {{edit.from ? '' : 'dim'}}">{{edit.from || "不限"}}</view>
+        </picker>
+        <text class="muted">至</text>
+        <picker mode="date" value="{{edit.to}}" bindchange="onEditTo">
+          <view class="form-input time {{edit.to ? '' : 'dim'}}">{{edit.to || "不限"}}</view>
+        </picker>
+      </view>
+      <view wx:if="{{edit.mode !== 'interval'}}" class="form-row">
+        <text class="muted">时间</text>
+        <picker mode="time" value="{{edit.start}}" bindchange="onEditStart">
+          <view class="form-input time {{edit.start ? '' : 'dim'}}">{{edit.start || "时间(可选)"}}</view>
+        </picker>
+        <text class="muted">至</text>
+        <picker mode="time" value="{{edit.end}}" bindchange="onEditEnd">
+          <view class="form-input time {{edit.end ? '' : 'dim'}}">{{edit.end || "结束(可选)"}}</view>
+        </picker>
+      </view>
+
+      <view class="sheet-actions">
+        <view class="btn-danger" bindtap="onDeleteEdit">删除</view>
+        <view class="btn-ghost" bindtap="closeEdit">取消</view>
+        <view class="btn-main" bindtap="onSaveEdit">保存</view>
+      </view>
+    </view>
+  </view>
+
+</view>

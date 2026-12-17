@@ -1,0 +1,84 @@
+/* 习惯打卡页（改版3） */
+.page-pad { padding: 24rpx 32rpx 60rpx; }
+
+.hb-head { display: flex; align-items: center; gap: 14rpx; }
+.hb-name { flex: 1; font-size: 30rpx; font-weight: 600; color: var(--text); }
+.hb-streak {
+  font-size: 20rpx; font-weight: 600; color: var(--gold);
+  background: transparent; border: 1rpx solid var(--gold-line);
+  border-radius: 999rpx; padding: 3rpx 14rpx;
+}
+.hb-check {
+  flex-shrink: 0; font-size: 24rpx; font-weight: 600; color: #FFFFFF;
+  background: var(--accent-deep); border-radius: 999rpx; padding: 8rpx 30rpx;
+}
+.hb-done { flex-shrink: 0; font-size: 22rpx; color: var(--green); }
+.hb-none { flex-shrink: 0; font-size: 22rpx; color: var(--muted); }
+/* 打卡频率（2026-10-25）：一行小字，点它改规则 */
+.hb-freq {
+  display: inline-block; margin-top: 12rpx;
+  font-size: 21rpx; color: var(--cyan);
+}
+
+.hb-heat { display: flex; gap: 6rpx; margin-top: 20rpx; }
+.hb-cell { flex: 1; height: 28rpx; border-radius: 6rpx; background: var(--panel-2); }
+.hb-cell.on { background: var(--accent); opacity: 0.85; }
+.hb-heat-label { font-size: 19rpx; margin-top: 8rpx; }
+.hb-stats { font-size: 21rpx; margin-top: 12rpx; }
+
+/* 新建习惯输入行（2026-10-25 用户：习惯页要有设置习惯的入口） */
+.hb-add { display: flex; align-items: center; gap: 16rpx; margin-top: 8rpx; }
+.hb-add-input {
+  flex: 1; background: var(--bg); border: 1rpx solid var(--line-hi);
+  border-radius: 14rpx; padding: 14rpx 22rpx; font-size: 26rpx; color: var(--text2);
+}
+.hb-add-btn {
+  /* 用户 10-25：与待办「收录」统一，收到屏宽 1/4（180rpx）。
+     同上：flex-basis 显式定宽，避免被内容撑开。 */
+  flex: 0 0 180rpx; width: 180rpx; max-width: 45%; box-sizing: border-box;
+  white-space: nowrap; text-align: center;
+  /* 2026-10-30 大字体适配：按钮宽度按用户口径锁 180rpx，字号被系统放大时
+   * 文字会顶出圆角。加省略号兜底，最坏是「添…」也不会撑破布局。 */
+  overflow: hidden; text-overflow: ellipsis;
+  padding: 14rpx 0; border-radius: 14rpx;
+  background: var(--accent-deep); color: #FFFFFF; font-size: 25rpx;
+}
+
+/* ============ 增删改查（2026-10-25） ============ */
+/* 卡片右上「⋯」：编辑 / 撤销今日 / 删除 的统一入口 */
+.hb-more {
+  /* 用户 D：「⋯」太难点。点按区放大到 80rpx × 80rpx，视觉仍是三个小点 */
+  flex-shrink: 0; width: 80rpx; height: 80rpx; line-height: 64rpx;
+  text-align: center; font-size: 34rpx; color: var(--text2);
+  letter-spacing: 1rpx;
+}
+.e-val { font-size: 26rpx; color: var(--cyan); }
+
+/* 弹层与表单（本页独立定义，不引其他页面样式） */
+.mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(16, 32, 60, 0.42); z-index: 90; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 91;
+  background: var(--panel); border-radius: 28rpx 28rpx 0 0;
+  padding: 28rpx 32rpx calc(28rpx + env(safe-area-inset-bottom));
+  max-height: 86vh;
+}
+.sheet-title { font-size: 30rpx; font-weight: 600; color: var(--text); margin-bottom: 12rpx; }
+
+.form-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18rpx 0; border-bottom: 1rpx dashed var(--line-hi);
+}
+ /* 用户 D3：输入框此前太小（220rpx、12rpx 内边距），改成正常规格 */
+.form-input {
+  flex: 1; margin-left: 24rpx; text-align: right; box-sizing: border-box;
+  background: var(--bg); border: 1rpx solid var(--line-hi); border-radius: 14rpx;
+  padding: 18rpx 22rpx; font-size: 28rpx; color: var(--text2); min-height: 72rpx;
+}
+.form-input.sm { max-width: 300rpx; }
+.form-input.time { flex: 0 0 auto; min-width: 340rpx; }
+
+.btn-del {
+  margin-top: 20rpx; text-align: center; font-size: 26rpx;
+  color: var(--red); border: 1rpx solid var(--red-line);
+  border-radius: 16rpx; padding: 20rpx 0;
+}

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "openapi": [
+      "subscribeMessage.send"
+    ]
+  },
+  "timeout": 30,
+  "triggers": [
+    {
+      "name": "taskRemindTimer",
+      "type": "timer",
+      "config": "0 * * * * * *"
+    }
+  ]
+}

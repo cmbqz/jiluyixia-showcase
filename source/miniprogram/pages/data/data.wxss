@@ -1,0 +1,43 @@
+@import "../../styles/setting-row.wxss";
+
+/* 危险操作用红色：清空/重置是唯一两个不可逆的按钮，
+   视觉上必须一眼看出"这不是普通设置项"。 */
+.set-name.danger { color: var(--red); }
+.set-val.danger { color: var(--red); }
+
+/* ---------- 数据体检弹层（1.1.2-P2） ----------
+   从底部上来，最高 76vh：结果可能十几条，全铺开会把按钮顶出屏幕。
+   列表区单独滚动，按钮固定在底部——用户永远能点到「清理」。 */
+.ck-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(8, 14, 26, .45); z-index: 90;
+  display: flex; align-items: flex-end;
+}
+.ck-sheet {
+  width: 100%; max-height: 76vh;
+  background: var(--panel); border-radius: 28rpx 28rpx 0 0;
+  padding: 32rpx 28rpx calc(32rpx + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column;
+}
+.ck-title { font-size: 34rpx; font-weight: 600; color: var(--text); }
+.ck-desc { font-size: 22rpx; margin-top: 8rpx; }
+.ck-body { flex: 1; min-height: 0; margin-top: 20rpx; }
+
+.ck-group { margin-bottom: 26rpx; }
+.ck-g-title { font-size: 26rpx; font-weight: 600; color: var(--text); }
+.ck-g-desc { font-size: 21rpx; margin: 4rpx 0 12rpx; line-height: 1.5; }
+.ck-item {
+  background: var(--bg); border-radius: 14rpx;
+  padding: 16rpx 18rpx; margin-bottom: 10rpx;
+}
+.ck-i-text { font-size: 25rpx; color: var(--text); line-height: 1.4; }
+.ck-i-why { font-size: 21rpx; margin-top: 4rpx; }
+
+.ck-actions { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.ck-btn {
+  flex: 1; text-align: center; padding: 24rpx 0; border-radius: 18rpx;
+  font-size: 28rpx; font-weight: 500;
+}
+/* 主操作用红：这一步会删数据，跟「完成」那种确认按钮不是一类 */
+.ck-btn.main { background: #E2604C; color: #fff; }
+.ck-btn.ghost { background: var(--bg); color: var(--text2); }

@@ -1,0 +1,463 @@
+<view class="page {{themeClass}}">
+  <!-- 顶部（W17 对齐主流课程表：大字日期 + 右上 ＋/⋯ 双图标，表切换收进 ⋯ 菜单，去药丸去模糊） -->
+  <view class="topbar">
+    <view class="tb-left">
+      <view class="tb-date">{{todayBig}}</view>
+      <view class="tb-sub" bindtap="openCurWeek">第 {{week}} 周<block wx:if="{{todayIdx >= 0}}"> · 周{{todayCh}}</block> ›</view>
+    </view>
+    <view class="top-actions" wx:if="{{schedule}}">
+      <text class="ta-btn" bindtap="addItem">＋</text>
+      <text class="ta-btn" bindtap="openMore">⋯</text>
+    </view>
+  </view>
+  <view class="weekbar">
+    <view class="wb-arr" bindtap="prevWeek">‹</view>
+    <picker range="{{weekOpts}}" value="{{week - 1}}" bindchange="onPickWeek">
+      <view class="wb-wk"><text class="wk-t">{{weekSub}}</text></view>
+    </picker>
+    <view class="wb-arr" bindtap="nextWeek">›</view>
+    <!-- W14 对齐主流课程表：浏览别周时一键回当前周 -->
+    <view class="wb-back" wx:if="{{showBack}}" bindtap="backToday">回今天</view>
+  </view>
+
+  <!-- 表选择下拉（W17 撤除：切换收进 ⋯ 菜单 chips） -->
+
+  <!-- 空态（W17c：二选一模板——像小说软件进站选男女频，选完从空白开始） -->
+  <view class="empty" wx:if="{{!schedule}}">
+    <view class="e-t">选一个模式开始</view>
+    <view class="e-s">创建后是空白模板，点格子就能加内容</view>
+    <view class="mode-cards">
+      <view class="mc-card" wx:for="{{presetsView}}" wx:for-item="p" wx:key="key" data-key="{{p.key}}" bindtap="pickPreset">
+        <text class="mc-i">{{p.mode === 'course' ? '📅' : '⏰'}}</text>
+        <text class="mc-t">{{p.name}}</text>
+        <text class="mc-mode">{{p.mode === 'course' ? '课表模式' : '常规模式'}}</text>
+        <text class="mc-d">{{p.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- W17b：空表引导（替代旧「预填骨架」——建表即填满难修改，改为引导式起步）
+       1.1.2 修：常规模式（上班作息这类）没有「拍课表」，文案却照抄课表模式，
+       用户照着一路找过去什么都没找到 -->
+  <view class="empty-hint" wx:if="{{schedule && schedule.items && !schedule.items.length}}">{{mode === 'course' ? '空表起步：点任意空白格加课；⋯ 里「拍课表 / 粘贴导入」可批量进' : '空表起步：点任意空白格加事项；要导整张课表，先 ⋯ →「表管理」新建一张「课程表」'}}</view>
+
+  <!-- 课表模式：周网格（W11g-R8 对齐主流课程表布局：左列序号+时间 · 紧凑行距 · 点空白格加课） -->
+  <block wx:if="{{schedule && mode === 'course'}}">
+    <view class="grid-head">
+      <view class="gh-slot"><text class="ghs-m">{{monthText}}</text></view>
+      <view class="gh-day {{c.isToday ? 'today' : ''}}" wx:for="{{columns}}" wx:for-item="c" wx:key="index">
+        <text>{{c.ch}}</text><text class="ghd-date">{{c.date}}</text>
+      </view>
+    </view>
+    <scroll-view scroll-y class="grid-scroll" style="height:{{gridH + 96}}px">
+      <view class="grid-body">
+        <view class="slot-col">
+          <view class="slot-cell {{s.cur ? 'cur' : ''}}" wx:for="{{slots}}" wx:for-item="s" wx:key="index" style="height:{{rowH}}px">
+            <text class="sc-n">{{s.no}}</text>
+            <text class="sc-t">{{s.time}}</text>
+            <text class="sc-t" wx:if="{{s.timeEnd}}">{{s.timeEnd}}</text>
+          </view>
+        </view>
+        <view class="day-cols">
+          <view class="day-col" wx:for="{{columns}}" wx:for-item="c" wx:key="index" style="height:{{gridH}}px">
+            <view class="blank-cell" wx:for="{{slots}}" wx:for-item="sl" wx:for-index="si" wx:key="si"
+                  style="height:{{rowH}}px" data-slot="{{si}}" data-day="{{c.dayIdx}}" bindtap="addAt"></view>
+            <view class="block {{b.now ? 'now' : ''}} {{b.off ? 'off' : ''}}" wx:for="{{c.blocks}}" wx:for-item="b" wx:key="id"
+                  style="top:{{b.top}}px;height:{{b.height}}px;background:{{b.bg}};color:{{b.tx}};z-index:2"
+                  data-id="{{b.id}}" bindtap="tapBlock">
+              <text class="b-t">{{b.off ? "[非本周]" : ""}}{{b.text}}</text>
+              <text class="b-s" wx:if="{{b.sub}}">{{b.sub}}</text>
+              <text class="b-p" wx:if="{{b.parity}}">{{b.parity}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <!-- W17：网格底部留白（主流课程表「底部留白区域」——底部课程可滚到屏幕中段看） -->
+      <view style="height:220rpx"></view>
+    </scroll-view>
+  </block>
+
+  <!-- 常规模式：时间轴周网格（W12：列=星期、行=小时轴，块高度=时长，红线=当前时间；W13：班次条筛选） -->
+  <block wx:if="{{schedule && mode === 'free'}}">
+    <view class="shiftbar" wx:if="{{shiftList.length}}">
+      <view class="shift {{shiftFilter > -1 ? '' : 'on'}}" data-i="-1" bindtap="onShiftFilter">全部</view>
+      <view class="shift {{shiftFilter === si ? 'on' : ''}}" wx:for="{{shiftList}}" wx:for-item="sf" wx:for-index="si" wx:key="si"
+            data-i="{{si}}" bindtap="onShiftFilter">{{sf}}</view>
+    </view>
+    <view class="grid-head">
+      <view class="gh-slot"><text class="ghs-m">{{monthText}}</text></view>
+      <view class="gh-day {{c.isToday ? 'today' : ''}}" wx:for="{{axCols}}" wx:for-item="c" wx:key="index">
+        <text>{{c.ch}}</text><text class="ghd-date">{{c.date}}</text>
+      </view>
+    </view>
+    <scroll-view scroll-y class="grid-scroll" style="height:{{axGridH + 96}}px">
+      <view class="grid-body">
+        <view class="slot-col">
+          <view class="slot-cell ax" wx:for="{{axRows}}" wx:for-item="r" wx:key="h" style="height:{{axRowH}}px">
+            <text class="sc-t">{{r.label}}</text>
+          </view>
+        </view>
+        <view class="day-cols">
+          <view class="day-col" wx:for="{{axCols}}" wx:for-item="c" wx:key="index" style="height:{{axGridH}}px">
+            <view class="blank-cell ax" wx:for="{{axRows}}" wx:for-item="r" wx:for-index="ri" wx:key="ri"
+                  style="height:{{axRowH}}px" data-slot="{{ri}}" data-day="{{c.dayIdx}}" bindtap="addAtFree"></view>
+            <view class="now-line" wx:if="{{c.isToday && axNowTop >= 0}}" style="top:{{axNowTop}}px"></view>
+            <view class="block {{b.off ? 'off' : ''}}" wx:for="{{c.blocks}}" wx:for-item="b" wx:key="id"
+                  style="top:{{b.top}}px;height:{{b.height}}px;left:{{b.left}};right:{{b.right}};background:{{b.bg}};color:{{b.tx}};z-index:2"
+                  data-id="{{b.id}}" bindtap="tapBlock">
+              <text class="b-t">{{b.off ? "[非本周]" : ""}}{{b.text}}</text>
+              <text class="b-s" wx:if="{{b.height > 34 && b.sub}}">{{b.sub}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <!-- W14：工具收进右上「⋯」更多宫格（粘贴导入/加事项），网格区到底 -->
+  </block>
+
+  <!-- 底部主按钮 -->
+  <view class="footer" wx:if="{{schedule}}">
+    <view class="btn-main" bindtap="genWeekTodos">生成本周待办</view>
+  </view>
+
+  <!-- 新建弹层 -->
+  <view class="mask" wx:if="{{newOpen}}" bindtap="closeNew">
+    <view class="sheet" catchtap="stopBubble">
+      <view class="sh-title">新建日程<text class="sh-sub">（选一个模式，创建后从空白开始）</text></view>
+      <input class="sh-input" placeholder="日程名称（默认用模板名）" value="{{newName}}" bindinput="onNewName" />
+      <view class="mode-cards">
+        <view class="mc-card" wx:for="{{presetsView}}" wx:for-item="p" wx:key="key" data-key="{{p.key}}" bindtap="pickPreset">
+          <text class="mc-i">{{p.mode === 'course' ? '📅' : '⏰'}}</text>
+          <text class="mc-t">{{p.name}}</text>
+          <text class="mc-mode">{{p.mode === 'course' ? '课表模式' : '常规模式'}}</text>
+          <text class="mc-d">{{p.desc}}</text>
+        </view>
+      </view>
+      <view class="new-hint">点卡片直接创建；「＋ 新建表」随时能再开一张</view>
+    </view>
+  </view>
+
+  <!-- 条目编辑弹层 -->
+  <view class="mask" wx:if="{{itemOpen}}" bindtap="closeItem">
+    <view class="sheet" catchtap="stopBubble">
+      <view class="sh-title">{{itemEdit ? '添加' : '编辑'}}{{mode === 'course' ? '课程' : '事项'}}</view>
+      <input class="sh-input" placeholder="名称（如 高等数学）" value="{{item.text}}" bindinput="onItemText" />
+      <!-- W15：历史课程名一键填入（沿用该课配色） -->
+      <view class="chip-row" wx:if="{{nameChips.length}}">
+        <text class="lbl">历史</text>
+        <text class="chip" wx:for="{{nameChips}}" wx:for-item="nc" wx:key="*this" data-t="{{nc}}" bindtap="onNameChip">{{nc}}</text>
+      </view>
+      <view class="chip-row">
+        <text class="lbl">每周</text>
+        <text class="chip {{d.on ? 'on' : ''}}" wx:for="{{itemDays}}" wx:for-item="d" wx:key="val"
+              data-val="{{d.val}}" bindtap="toggleDay">{{d.ch}}</text>
+      </view>
+      <block wx:if="{{mode === 'course'}}">
+        <view class="chip-row">
+          <text class="lbl">节次</text>
+          <picker range="{{slotOpts}}" value="{{itemSlotIdx}}" bindchange="onItemSlot">
+            <view class="picker-val">{{slotOpts[itemSlotIdx] || '选节次'}}</view>
+          </picker>
+          <picker range="{{itemSpanOpts}}" value="{{itemSpanIdx}}" bindchange="onItemSpan">
+            <view class="picker-val">{{itemSpanOpts[itemSpanIdx] || '跨 1 节'}}</view>
+          </picker>
+          <text class="hint">本节时间可直接改；整套时刻表在「节次设置」</text>
+        </view>
+        <!-- 1.1.2（用户 10-28）：「时间不对，而且无法修改」。
+             课程也能单独改起止时间——改了保存，节次和跨度按时间自动重算。 -->
+        <view class="chip-row">
+          <text class="lbl">时间</text>
+          <picker mode="time" value="{{item.start || itemSlotStart}}" bindchange="onItemStart">
+            <view class="picker-val">{{item.start || itemSlotStart || '开始'}}</view>
+          </picker>
+          <text class="hint">至</text>
+          <picker mode="time" value="{{item.end || itemSlotEnd}}" bindchange="onItemEnd">
+            <view class="picker-val">{{item.end || itemSlotEnd || '结束'}}</view>
+          </picker>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="chip-row">
+          <text class="lbl">时间</text>
+          <picker mode="time" value="{{item.start}}" bindchange="onItemStart"><view class="picker-val">{{item.start}}</view></picker>
+          <text class="hint">至</text>
+          <picker mode="time" value="{{item.end}}" bindchange="onItemEnd"><view class="picker-val">{{item.end}}</view></picker>
+        </view>
+      </block>
+      <view class="chip-row" wx:if="{{mode === 'course'}}">
+        <text class="lbl">周次</text>
+        <picker range="{{itemWeekOpts}}" value="{{itemStartWeekIdx}}" bindchange="onItemStartWeek"><view class="picker-val">{{itemWeekOpts[itemStartWeekIdx]}}</view></picker>
+        <text class="hint">至</text>
+        <picker range="{{itemWeekOpts}}" value="{{itemEndWeekIdx}}" bindchange="onItemEndWeek"><view class="picker-val">{{itemWeekOpts[itemEndWeekIdx]}}</view></picker>
+      </view>
+      <view class="chip-row">
+        <text class="lbl">单双周</text>
+        <text class="chip {{item.parity === '' ? 'on' : ''}}" data-p="" bindtap="onItemParity">每周</text>
+        <text class="chip {{item.parity === 'odd' ? 'on' : ''}}" data-p="odd" bindtap="onItemParity">单周</text>
+        <text class="chip {{item.parity === 'even' ? 'on' : ''}}" data-p="even" bindtap="onItemParity">双周</text>
+      </view>
+      <view class="chip-row" wx:if="{{mode !== 'course' && shiftList.length}}">
+        <text class="lbl">班次</text>
+        <text class="chip {{item.shift > -1 ? '' : 'on'}}" data-s="-1" bindtap="onItemShift">不限</text>
+        <text class="chip {{item.shift === si ? 'on' : ''}}" wx:for="{{shiftList}}" wx:for-item="sf" wx:for-index="si" wx:key="si"
+              data-s="{{si}}" bindtap="onItemShift">{{sf}}</text>
+      </view>
+      <view class="chip-row">
+        <text class="lbl">颜色</text>
+        <view class="dot {{item.color === p.i ? 'on' : ''}}" wx:for="{{paletteList}}" wx:for-item="p" wx:key="i"
+              style="background:{{p.bg}}" data-i="{{p.i}}" bindtap="pickColor"></view>
+      </view>
+      <view class="field2">
+        <input class="sh-input half" placeholder="{{mode === 'course' ? '教室/地点' : '办公地点'}}" value="{{item.place}}" bindinput="onItemPlace" />
+        <input class="sh-input half" placeholder="{{mode === 'course' ? '老师（选填）' : '对接人（选填）'}}" value="{{item.teacher}}" bindinput="onItemTeacher" />
+      </view>
+      <!-- W16：备注（主流课程表添加页同款字段） -->
+      <input class="sh-input" placeholder="备注（选填，如 带教材/周记作业）" value="{{item.note}}" bindinput="onItemNote" />
+      <!-- W15：同课多时间段——存完这段接着添下一段 -->
+      <view class="sh-add" bindtap="saveItemNext">＋ 保存后再添一个时间段</view>
+      <view class="sh-btns">
+        <view class="sh-btn danger" wx:if="{{!itemEdit}}" bindtap="delItem">删除</view>
+        <view class="sh-btn ghost" bindtap="closeItem">取消</view>
+        <view class="sh-btn main" bindtap="saveItem">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 节次设置弹层 -->
+  <view class="mask" wx:if="{{slotsOpen}}" bindtap="closeSlots">
+    <view class="sheet tall" catchtap="stopBubble">
+      <view class="sh-title">节次设置<text class="sh-sub">（时间与名称都可改，{{slotsEdit.length}}/15 节）</text></view>
+      <scroll-view scroll-y class="slots-list">
+        <view class="slot-row" wx:for="{{slotsEdit}}" wx:for-item="sl" wx:key="index">
+          <input class="sl-name" value="{{sl.name}}" data-i="{{index}}" bindinput="onSlotName" placeholder="名称" />
+          <picker mode="time" value="{{sl.start}}" data-i="{{index}}" bindchange="onSlotStart"><view class="sl-time">{{sl.start}}</view></picker>
+          <text class="sl-sep">~</text>
+          <picker mode="time" value="{{sl.end}}" data-i="{{index}}" bindchange="onSlotEnd"><view class="sl-time">{{sl.end}}</view></picker>
+          <text class="sl-del" data-i="{{index}}" bindtap="delSlot">✕</text>
+        </view>
+      </scroll-view>
+      <view class="sh-add" bindtap="addSlot">＋ 添加一节</view>
+      <view class="sh-btns"><view class="sh-btn ghost" bindtap="closeSlots">取消</view><view class="sh-btn main" bindtap="saveSlots">保存</view></view>
+    </view>
+  </view>
+
+  <!-- 学期设置弹层 -->
+  <view class="mask" wx:if="{{termOpen}}" bindtap="closeTerm">
+    <view class="sheet" catchtap="stopBubble">
+      <view class="sh-title">学期设置</view>
+      <view class="chip-row">
+        <text class="lbl">第 1 周周一</text>
+        <picker mode="date" value="{{termStart}}" bindchange="onTermStart"><view class="picker-val">{{termStart || "选日期"}}</view></picker>
+      </view>
+      <!-- 1.1.2（用户 10-28）：「应该让用户可以选择第一周是什么时候，以及到什么时候结课」。
+           结课日与总周数互相折算：选日期算周数，选周数算日期。 -->
+      <view class="chip-row">
+        <text class="lbl">结课日期</text>
+        <picker mode="date" value="{{termEndVal}}" bindchange="onTermEnd"><view class="picker-val">{{termEndVal || "选日期"}}</view></picker>
+      </view>
+      <view class="chip-row">
+        <text class="lbl">学期总周数</text>
+        <picker range="{{termWeeksOpts}}" value="{{termWeeksIdx}}" bindchange="onTermWeeks"><view class="picker-val">{{termWeeksOpts[termWeeksIdx]}}</view></picker>
+      </view>
+      <view class="sh-hint">填了第 1 周的日期，「现在是第几周」和单双周就都自动对上了；不填则按「本周 = 第 1 周」滚动。</view>
+      <view class="sh-btns"><view class="sh-btn ghost" bindtap="closeTerm">取消</view><view class="sh-btn main" bindtap="saveTerm">保存</view></view>
+    </view>
+  </view>
+
+  <!-- 粘贴导入弹层（1.1.1-N2d：三条取字路子 + 复制提示词 + 自动解析） -->
+  <view class="mask" wx:if="{{pasteOpen}}" bindtap="closePaste">
+    <view class="sheet" catchtap="stopBubble">
+      <view class="sh-title">粘贴课表文字</view>
+      <!-- 1.1.2（用户 10-28）：「把那些提示字给我删掉」。
+           原来这里有三条长说明 + 输入框里三段示例课表，用户以为是别人的数据被泄露。
+           现在只留一行操作指引，输入框不带任何示例。 -->
+      <view class="paste-guide">
+        <text class="pg-b">用自己的 AI 读图（豆包 / Kimi / 微信 AI）→ 点「复制提示词」发过去 → 把回复整段粘进来。</text>
+      </view>
+      <view class="paste-tools">
+        <view class="paste-clip primary" bindtap="copyAiPrompt">✨ 复制提示词</view>
+        <view class="paste-clip" bindtap="readClipboard">📋 读剪贴板</view>
+      </view>
+      <textarea class="paste-area" value="{{pasteText}}" bindinput="onPasteInput" />
+      <view class="sh-hint">点「导入」后先给你核对一遍，确认了才写进课表</view>
+      <view class="sh-btns"><view class="sh-btn ghost" bindtap="closePaste">取消</view><view class="sh-btn main" bindtap="confirmPaste">导入</view></view>
+    </view>
+  </view>
+
+  <!-- 1.1.1-N2c 识别/粘贴后的确认面板：AI 读得出课名/教室/老师/时间，但分不清这门课在
+       哪一列（实测三个模型都把整张表写成同一天），所以最后一步交给用户点。
+       1.1.1-N2d：课名可改、节次可选、认错的行可删——改完才落库。 -->
+  <view class="mask" wx:if="{{scanPick && scanPick.open}}" bindtap="cancelScanPick">
+    <view class="sheet pick-sheet" catchtap="stopBubble">
+      <view class="sh-title">{{scanPick.title}}</view>
+      <view class="sh-hint">{{scanPick.hint}}</view>
+      <!-- 1.1.2 真机反馈（用户 10-28）：作息和课表时间对不上时，先说清原因；
+           能推出来就给「自动填写」，不用手抄作息 -->
+      <view class="pick-drift" wx:if="{{scanPick.drift}}">
+        <text class="pick-drift-t">{{scanPick.drift.text}}</text>
+        <text class="pick-drift-go" wx:if="{{scanPick.drift.canCal}}" catchtap="onCalibrateSlots">{{scanPick.drift.btn}} ›</text>
+        <text class="pick-drift-go" wx:else catchtap="goSlotsFromPick">{{scanPick.drift.btn}} ›</text>
+      </view>
+      <scroll-view scroll-y class="pick-list">
+        <view class="pick-row" wx:for="{{scanPick.rows}}" wx:key="idx">
+          <view class="pick-line">
+            <input class="pick-input" value="{{item.text}}" data-idx="{{item.idx}}" bindinput="onPickText" />
+            <text class="pick-del" data-idx="{{item.idx}}" bindtap="onPickDel">✕</text>
+          </view>
+          <text class="pick-meta" wx:if="{{item.meta}}">{{item.meta}}</text>
+          <text class="pick-lack" wx:if="{{item.lack}}">还差：{{item.lack}}</text>
+          <view class="pick-ctrl">
+            <picker wx:if="{{scanPick.isCourse}}" range="{{scanPick.slotOpts}}" value="{{item.slotIdx}}"
+                    data-idx="{{item.idx}}" bindchange="onPickSlot">
+              <view class="pick-slot {{item.slot >= 0 ? '' : 'waiting'}}">{{item.slotLabel}}</view>
+            </picker>
+            <picker wx:else mode="time" value="{{item.start}}" data-idx="{{item.idx}}" bindchange="onPickTime">
+              <view class="pick-slot {{item.start ? '' : 'waiting'}}">{{item.timeLabel}}</view>
+            </picker>
+          </view>
+          <!-- 版本 J：时间/地点导入前就能改，改开始时间节次自动重对 -->
+          <view class="pick-extra">
+            <picker wx:if="{{scanPick.isCourse}}" mode="time" value="{{item.start}}" data-idx="{{item.idx}}" bindchange="onPickTime">
+              <view class="pick-slot {{item.start ? '' : 'waiting'}}">{{item.start || '选上课'}}</view>
+            </picker>
+            <picker mode="time" value="{{item.end}}" data-idx="{{item.idx}}" bindchange="onPickEnd">
+              <view class="pick-slot {{item.end ? '' : 'waiting'}}">{{item.endLabel}}</view>
+            </picker>
+            <input class="pick-note" value="{{item.note}}" placeholder="教室/地点" placeholder-class="ph"
+                   data-idx="{{item.idx}}" bindinput="onPickNote" />
+          </view>
+          <!-- 1.1.2：7 个按钮从「和节次挤一行」改为独占一整行。挤在一起时每个只有
+               60rpx 宽（约 30pt），手指点「五」很容易落到「四」上，而这里点错一次
+               就是把课上错一天 —— 宁可占两行也要把触摸目标做到 43pt 见方 -->
+          <view class="pick-days">
+            <view class="pick-day {{item.sel[di] ? 'on' : ''}}"
+                  wx:for="{{item.dayLabels}}" wx:for-item="dl" wx:for-index="di" wx:key="*this"
+                  data-idx="{{item.idx}}" data-di="{{di}}" bindtap="onScanPickDay">{{dl}}</view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="sh-btns">
+        <view class="sh-btn ghost" bindtap="cancelScanPick">取消</view>
+        <view class="sh-btn main {{scanPick.miss ? 'waiting' : ''}}" bindtap="confirmScanPick">
+          {{scanPick.miss ? '还有 ' + scanPick.miss + ' 门待补' : '导入 ' + scanPick.rows.length + ' 门课'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- W14 更多宫格菜单（主流课程表 ⋮ 同款：工具收拢） -->
+  <view class="mask" wx:if="{{moreOpen}}" bindtap="closeMore">
+    <view class="more-sheet" catchtap="stopBubble">
+      <view class="mg-title">{{schedule ? schedule.name : ""}}</view>
+      <!-- W17：表切换 chips（主流课程表 ⋮ 内嵌色卡切换同款） -->
+      <view class="mg-sheets" wx:if="{{sheetChips.length}}">
+        <view class="mgs-chip {{c.on ? 'on' : ''}}" wx:for="{{sheetChips}}" wx:for-item="c" wx:key="id" data-id="{{c.id}}" bindtap="pickSheet">{{c.name}}</view>
+        <view class="mgs-chip add" bindtap="mgmtAdd">＋ 新建表</view>
+      </view>
+      <view class="mg-grid">
+        <view class="mg-item" wx:if="{{mode === 'course'}}" data-act="slots" bindtap="onMoreAct"><text class="mg-i">🕐</text><text class="mg-t">节次设置</text></view>
+        <view class="mg-item" data-act="list" bindtap="onMoreAct"><text class="mg-i">📚</text><text class="mg-t">已加{{mode === 'course' ? '课程' : '事项'}}</text></view>
+        <view class="mg-item" wx:if="{{mode === 'course'}}" data-act="scan" bindtap="onMoreAct"><text class="mg-i">📷</text><text class="mg-t">拍课表</text></view>
+        <view class="mg-item" data-act="paste" bindtap="onMoreAct"><text class="mg-i">📋</text><text class="mg-t">粘贴导入</text></view>
+        <!-- 1.1.2：常规模式的表里没有「拍课表」，用户想导课表时会卡死在找不到入口。
+             给一条正路：直接开建表弹层并预选「课程表」预设 -->
+        <view class="mg-item" wx:if="{{mode !== 'course'}}" data-act="newcourse" bindtap="onMoreAct"><text class="mg-i">📅</text><text class="mg-t">新建课表</text></view>
+        <view class="mg-item" data-act="term" bindtap="onMoreAct"><text class="mg-i">🗓</text><text class="mg-t">学期设置</text></view>
+        <view class="mg-item" wx:if="{{mode === 'course'}}" data-act="curwk" bindtap="onMoreAct"><text class="mg-i">📌</text><text class="mg-t">当前第几周</text></view>
+        <view class="mg-item" wx:if="{{mode === 'course'}}" data-act="gentodo" bindtap="onMoreAct"><text class="mg-i">⏰</text><text class="mg-t">上课提醒</text></view>
+        <!-- 1.1.2：自检查的是云端函数与 Key，跟「这张表是不是课表」无关，
+             所以不跟 mode 走。原来挂在课表模式下，用户在「上班作息」表里怎么都找不到 -->
+        <view class="mg-item" data-act="diag" bindtap="onMoreAct"><text class="mg-i">🔍</text><text class="mg-t">识别自检</text></view>
+        <view class="mg-item" data-act="manage" bindtap="onMoreAct"><text class="mg-i">🗂</text><text class="mg-t">表管理</text></view>
+        <view class="mg-item danger" data-act="del" bindtap="onMoreAct"><text class="mg-i">🗑</text><text class="mg-t">删除表</text></view>
+      </view>
+      <!-- W17：周末列显隐（主流课程表「显示周六/周日」外观开关） -->
+      <view class="mg-sw-row" wx:if="{{schedule}}">
+        <text class="msr-t">显示周六</text>
+        <switch checked="{{showSat}}" color="#3E7BC0" bindchange="toggleSat" />
+      </view>
+      <view class="mg-sw-row" wx:if="{{schedule}}">
+        <text class="msr-t">显示周日</text>
+        <switch checked="{{showSun}}" color="#3E7BC0" bindchange="toggleSun" />
+      </view>
+    </view>
+  </view>
+
+  <!-- W17 已加课程列表：色卡网格（主流课程表课程管理同款，轻触看详情卡）+ 清空 -->
+  <view class="mask" wx:if="{{listOpen}}" bindtap="closeList">
+    <view class="sheet" catchtap="stopBubble">
+      <view class="sh-title">已加{{mode === 'course' ? '课程' : '事项'}}<text class="sh-sub">（{{listRows.length}} 个，点看时间段）</text><text class="sh-clear" wx:if="{{listRows.length}}" bindtap="clearList">清空</text></view>
+      <scroll-view scroll-y class="list-scroll">
+        <view class="list-grid">
+          <view class="lg-card" wx:for="{{listRows}}" wx:for-item="r" wx:key="id" style="background:{{r.bg}};color:{{r.tx}}" data-id="{{r.id}}" bindtap="listTap">
+            <text class="lg-n">{{r.text}}</text>
+            <text class="lg-c">{{r.count > 1 ? r.count + " 段" : r.sum}}</text>
+          </view>
+        </view>
+        <view class="list-empty" wx:if="{{!listRows.length}}">还没有条目，点空白格或右上 ＋ 添加</view>
+      </scroll-view>
+      <view class="sh-btns"><view class="sh-btn ghost" bindtap="closeList">关闭</view></view>
+    </view>
+  </view>
+
+  <!-- W17 表管理（主流课程表「管理」同款：改名/删除/新建） -->
+  <view class="mask" wx:if="{{mgmtOpen}}" bindtap="closeMgmt">
+    <view class="sheet" catchtap="stopBubble">
+      <view class="sh-title">表管理<text class="sh-sub">（改名 / 删除 / 新建）</text></view>
+      <view class="mgm-row" wx:for="{{mgmtRows}}" wx:for-item="m" wx:key="id">
+        <view class="lr-dot" style="background:{{m.bg}}"></view>
+        <view class="mgm-main">
+          <view class="lr-t">{{m.name}}<text class="mgm-cur" wx:if="{{m.id === activeId}}">当前</text></view>
+          <view class="lr-s">{{m.mode === 'course' ? '课表' : '常规'}}</view>
+        </view>
+        <text class="mgm-act" data-id="{{m.id}}" bindtap="mgmtRename">✏️</text>
+        <text class="mgm-act" data-id="{{m.id}}" bindtap="mgmtDel">🗑</text>
+      </view>
+      <view class="sh-btns"><view class="sh-btn ghost" bindtap="mgmtAdd">＋ 新建表</view><view class="sh-btn main" bindtap="closeMgmt">完成</view></view>
+    </view>
+  </view>
+
+  <!-- W14/W15 条目详情卡（两段式 + 同课时间段切换） -->
+  <view class="mask" wx:if="{{detailOpen}}" bindtap="closeDetail">
+    <view class="sheet" catchtap="stopBubble">
+      <view class="dt-head" style="background:{{detail.bg}};color:{{detail.tx}}">
+        <text class="dt-name">{{detail.text}}</text>
+      </view>
+      <view class="dt-rows">
+        <view class="dt-row" wx:for="{{detail.rows}}" wx:for-item="r" wx:key="k">
+          <text class="dtr-k">{{r.k}}</text><text class="dtr-v">{{r.v}}</text>
+        </view>
+      </view>
+      <!-- W15：同课其他时间段，点切到那一段 -->
+      <view class="dt-segs" wx:if="{{detail.segments.length}}">
+        <view class="dts-title">同课其他时间段（{{detail.segments.length}}）</view>
+        <view class="dt-seg {{s.id === detail.id ? 'on' : ''}}" wx:for="{{detail.segments}}" wx:for-item="s" wx:key="id"
+              data-id="{{s.id}}" bindtap="switchSeg">{{s.sum}}</view>
+      </view>
+      <view class="sh-btns">
+        <view class="sh-btn danger" bindtap="detailDel">删除</view>
+        <view class="sh-btn ghost" bindtap="detailCopy">复制</view>
+        <view class="sh-btn main" bindtap="detailEdit">编辑</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- W16 修改当前周（主流课程表 ⋮ 菜单「周数滑杆 + 修改当前周」同款）：拖到第 N 周 → 自动反推开学日对齐周历 -->
+  <view class="mask" wx:if="{{curWkOpen}}" bindtap="closeCurWeek">
+    <view class="sheet" catchtap="stopBubble">
+      <view class="sh-title">当前第几周<text class="sh-sub">（今天在第几周 · 学期共几周）</text></view>
+      <view class="cw-row">
+        <slider class="cw-slider" min="1" max="{{curWkMax}}" step="1" value="{{curWkVal}}" show-value activeColor="#6C8CC7" bindchange="onCurWkSlide" />
+      </view>
+      <view class="cw-row">
+        <text class="cw-k">总周数</text>
+        <slider class="cw-slider" min="1" max="30" step="1" value="{{termWkVal}}" show-value activeColor="#6C8CC7" bindchange="onTermWkSlide" />
+      </view>
+      <view class="cw-hint">今天是第 {{curWkVal}} 周（学期共 {{termWkVal}} 周）。开学日期会自动反推，课程周次不用改；单双周的课也按这个周次判断。</view>
+      <view class="sh-btns">
+        <view class="sh-btn ghost" bindtap="closeCurWeek">取消</view>
+        <view class="sh-btn main" bindtap="confirmCurWeek">对齐</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,79 @@
+/* 图库 —— 与全站面板语言一致（白卡 + 细描边 + 圆角） */
+.page-pad { padding: 24rpx 24rpx 40rpx; }
+.tip { font-size: 20rpx; margin-top: 16rpx; }
+.cnt { font-size: 22rpx; font-weight: 400; }
+
+/* 两张风格卡并排 */
+.skin-row { display: flex; gap: 20rpx; }
+.skin-card {
+  flex: 1; min-width: 0;
+  padding: 20rpx 20rpx 22rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 20rpx;
+  background: var(--panel-2);
+  position: relative;
+}
+.skin-card.on {
+  border-color: var(--accent);
+  background: var(--panel);
+  box-shadow: 0 2rpx 12rpx rgba(59, 124, 246, 0.12);
+}
+
+/* 预览：3 列 2 行，底纸用白色，让线稿也看得清 */
+.skin-demo {
+  display: flex; flex-wrap: wrap;
+  background: var(--panel);
+  border-radius: 14rpx;
+  padding: 12rpx 8rpx;
+  margin-bottom: 16rpx;
+}
+.skin-demo-i {
+  width: 33.33%; height: 56rpx;
+  background-size: 76% 76%;
+}
+
+.skin-name-row {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.skin-name { font-size: 28rpx; color: var(--text); font-weight: 600; }
+.skin-desc { font-size: 20rpx; color: var(--muted); margin-top: 6rpx; line-height: 1.5; }
+/* 行内 badge：早先做成绝对定位压右上角，正好盖住预览区第三个图标 */
+.skin-badge {
+  font-size: 18rpx; color: #FFFFFF;
+  background: var(--accent);
+  padding: 3rpx 12rpx;
+  border-radius: 20rpx;
+  flex-shrink: 0;
+  margin-left: 10rpx;
+}
+
+/* 分组标签（横向滚动，与记账页分类一致） */
+.tabs {
+  white-space: nowrap;
+  margin: 8rpx 0 20rpx;
+  width: 100%;
+}
+.tab {
+  display: inline-block;
+  padding: 10rpx 26rpx;
+  margin-right: 12rpx;
+  border-radius: 24rpx;
+  background: var(--panel-2);
+  color: var(--text2);
+  font-size: 24rpx;
+}
+.tab.on {
+  background: var(--accent);
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+/* 图标网格：6 列。格子 100rpx、图形约 76rpx，
+   与记账页分类格（.cat-icon 76rpx）同尺寸，看起来才是「同一套图标」。 */
+.icon-grid { display: flex; flex-wrap: wrap; }
+.icon-cell {
+  width: 16.66%;
+  height: 100rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+.cell-i { width: 100%; height: 100%; background-size: 76% 76%; }

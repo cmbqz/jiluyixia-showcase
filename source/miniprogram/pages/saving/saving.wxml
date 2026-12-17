@@ -1,0 +1,209 @@
+<!-- pages/saving/saving.wxml —— 攒钱罐（1.1.1-F1/F2）
+     口径说明：攒钱罐不搬钱，只给钱贴标签。银行卡里 10000 还是 10000，
+     其中 3000 贴了「买电脑」，能自由花的是 7000。所以这里同时显示「已攒」与「可用」。 -->
+<view class="page-pad {{iconSkin}} {{themeClass}}">
+
+  <!-- 总览：加权总进度（Σ已攒 / Σ目标，不是各目标百分比的平均） -->
+  <view class="panel sv-hero" wx:if="{{hasAny}}">
+    <view class="sv-hero-top">
+      <view class="sv-hero-num">
+        <text class="sv-hero-cur">¥{{totalSavedText}}</text>
+        <text class="sv-hero-tgt"> / ¥{{totalTargetText}}</text>
+      </view>
+      <text class="sv-hero-pct">{{pct}}%</text>
+    </view>
+    <view class="sv-bar"><view class="sv-bar-in" style="width:{{pct}}%"></view></view>
+    <view class="sv-hero-sub muted">可用 ¥{{availText}}（资产 ¥{{assetText}} − 已攒 ¥{{totalSavedText}}）</view>
+  </view>
+
+  <!-- 空态：先定个小目标 -->
+  <view class="panel" wx:if="{{loaded && !hasAny}}">
+    <view class="sec-title">还没有攒钱目标</view>
+    <view class="sv-empty-t">先定个小目标，比如攒 ¥3,000 换台电脑</view>
+    <view class="sv-empty-s muted">攒钱罐不搬钱，只给钱贴标签：钱还在原来那张卡里，只是标记成「这个不动」。</view>
+    <view class="sv-chips">
+      <view class="sv-chip" wx:for="{{templates}}" wx:for-item="t" wx:key="key" data-key="{{t.key}}" bindtap="emptyPick">
+        <text class="sv-chip-i {{'c-' + t.color}}">{{t.name}}</text>
+        <text class="sv-chip-s">¥{{t.target}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 进行中 -->
+  <block wx:if="{{openRows.length}}">
+    <view class="sv-sec">进行中（{{openRows.length}}/{{maxTargets}}）</view>
+    <view class="panel sv-card" wx:for="{{openRows}}" wx:for-item="r" wx:key="id"
+          data-id="{{r.id}}" bindtap="tapCard">
+      <view class="sv-card-head">
+        <view class="sv-ic {{'c-' + r.color}}"><view class="sv-ic-img {{r.icon}}"></view></view>
+        <view class="sv-card-main">
+          <view class="sv-card-name">{{r.name}}</view>
+          <view class="sv-card-money muted">¥{{r.savedText}} / ¥{{r.targetText}}</view>
+        </view>
+        <text class="sv-card-pct {{'c-' + r.color}}">{{r.pct}}%</text>
+      </view>
+      <view class="sv-bar slim"><view class="sv-bar-in {{'bg-' + r.color}}" style="width:{{r.pct}}%"></view></view>
+      <view class="sv-card-foot">
+        <text class="muted sv-card-l" wx:if="{{r.daysLeft !== null}}">还剩 {{r.daysLeft}} 天<text wx:if="{{r.needText}}"> · 每月要存 ¥{{r.needText}}</text></text>
+        <text class="muted sv-card-l" wx:else>不限期<text wx:if="{{r.planText}}"> · 每月存 ¥{{r.planText}}</text></text>
+        <text class="muted sv-card-r" wx:if="{{r.planText}}">本月已存 ¥{{r.monthInText}}/{{r.planText}}</text>
+      </view>
+      <view class="sv-card-act">
+        <view class="sv-btn-sm" data-id="{{r.id}}" catchtap="openDeposit">存入</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 已达成（折叠） -->
+  <block wx:if="{{doneRows.length}}">
+    <view class="sv-sec" bindtap="toggleDone">已达成（{{doneRows.length}}）{{doneOpen ? '▴' : '▾'}}</view>
+    <block wx:if="{{doneOpen}}">
+      <view class="panel sv-card done" wx:for="{{doneRows}}" wx:for-item="r" wx:key="id"
+            data-id="{{r.id}}" bindtap="tapCard">
+        <view class="sv-card-head">
+          <view class="sv-ic ok">✓</view>
+          <view class="sv-card-main">
+            <view class="sv-card-name">{{r.name}}</view>
+            <view class="sv-card-money muted">已攒 ¥{{r.savedText}} / ¥{{r.targetText}}</view>
+          </view>
+          <text class="sv-card-pct ok">达成</text>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <!-- 新建 -->
+  <view class="sv-add {{full ? 'off' : ''}}" bindtap="openNew">
+    {{full ? '已达上限 ' + maxTargets + ' 个' : '＋ 新建目标'}}
+  </view>
+  <view class="tip muted" wx:if="{{hasAny}}">点卡片看详情与流水；「存入」只贴标签，钱仍在原账户里，不涉及转账。</view>
+
+  <!-- ============ 新建 / 编辑 ============ -->
+  <view class="mask" wx:if="{{formOpen}}" bindtap="closeForm"></view>
+  <view class="sheet" wx:if="{{formOpen}}" catchtap="noop">
+    <view class="sheet-title">{{formEdit ? '编辑目标' : '新建目标'}}</view>
+
+    <view class="sh-row">
+      <text class="sh-k">名称</text>
+      <input class="sh-in" placeholder="买电脑 / 买手机 / 买手表" placeholder-class="ph"
+             value="{{f.name}}" bindinput="onName" />
+    </view>
+    <view class="sh-row">
+      <text class="sh-k">目标金额</text>
+      <input class="sh-in" type="digit" placeholder="8000" placeholder-class="ph"
+             value="{{f.target}}" bindinput="onTarget" />
+    </view>
+
+    <!-- 模板芯片：只预填，名字随时可改 -->
+    <view class="sh-tpl" wx:if="{{!formEdit}}">
+      <text class="sh-k">套用</text>
+      <view class="sh-tpl-chips">
+        <text class="sh-tpl-c" wx:for="{{templates}}" wx:for-item="t" wx:key="key"
+              data-key="{{t.key}}" bindtap="pickTemplate">{{t.name}}</text>
+      </view>
+    </view>
+
+    <view class="sh-row">
+      <text class="sh-k">截止日期</text>
+      <picker mode="date" value="{{f.deadline}}" bindchange="onDeadline">
+        <view class="sh-pick">{{f.deadline || '不限期'}}</view>
+      </picker>
+      <text class="sh-clear" wx:if="{{f.deadline}}" catchtap="clearDeadline">清除</text>
+    </view>
+    <!-- 填了金额与截止日就按月推月供并自动写进「每月存」（1.1.2 用户：应当自动帮用户算） -->
+    <view class="sh-hint" wx:if="{{planHint}}">{{planHint}}</view>
+
+    <view class="sh-more" bindtap="toggleMore">更多设置 {{moreOpen ? '▴' : '▾'}}</view>
+    <block wx:if="{{moreOpen}}">
+      <view class="sh-row">
+        <text class="sh-k">颜色</text>
+        <view class="sh-dots">
+          <view class="sh-dot {{'bg-' + c}} {{f.color === c ? 'on' : ''}}" wx:for="{{colorList}}" wx:for-item="c" wx:key="*this"
+                data-c="{{c}}" bindtap="onColor"></view>
+        </view>
+      </view>
+      <view class="sh-row">
+        <text class="sh-k">绑定账户</text>
+        <picker range="{{accountOpts}}" bindchange="onAccount">
+          <view class="sh-pick">{{f.account || '不绑定'}}</view>
+        </picker>
+      </view>
+      <view class="sh-row">
+        <text class="sh-k">每月存</text>
+        <input class="sh-in" type="digit" placeholder="不设就留空" placeholder-class="ph"
+               value="{{f.monthlyPlan}}" bindinput="onPlan" />
+      </view>
+      <view class="sh-row" wx:if="{{f.monthlyPlan}}">
+        <text class="sh-k">每月几号提醒</text>
+        <picker range="{{planDayOpts}}" value="{{f.planDay - 1}}" bindchange="onPlanDay">
+          <view class="sh-pick">{{f.planDay}} 号</view>
+        </picker>
+      </view>
+      <view class="sh-row">
+        <text class="sh-k">到期提醒</text>
+        <switch checked="{{f.remind}}" color="#3B7CF6" bindchange="onRemind" />
+      </view>
+      <view class="sh-icon">
+        <text class="sh-k">图标</text>
+        <view class="sh-icons">
+          <view class="sh-ic {{f.icon === i.ic ? 'on' : ''}}" wx:for="{{iconList}}" wx:for-item="i" wx:key="ic"
+                data-ic="{{i.ic}}" bindtap="onIcon"><view class="sh-ic-i {{i.ic}}"></view></view>
+        </view>
+      </view>
+    </block>
+
+    <view class="sh-btns">
+      <view class="btn-ghost sh-btn" bindtap="closeForm">取消</view>
+      <view class="btn-main sh-btn" bindtap="saveForm">保存</view>
+    </view>
+  </view>
+
+  <!-- ============ 详情 ============ -->
+  <view class="mask" wx:if="{{detailOpen}}" bindtap="closeDetail"></view>
+  <view class="sheet" wx:if="{{detailOpen}}" catchtap="noop">
+    <view class="sheet-title">{{detail.name}}</view>
+    <view class="dt-rows">
+      <view class="dt-row" wx:for="{{detailRows}}" wx:for-item="d" wx:key="k">
+        <text class="muted dt-k">{{d.k}}</text><text class="dt-v">{{d.v}}</text>
+      </view>
+    </view>
+    <view class="sh-btns">
+      <view class="btn-ghost sh-btn" bindtap="detailDel">删除</view>
+      <view class="btn-ghost sh-btn" bindtap="detailEdit">编辑</view>
+      <view class="btn-main sh-btn" bindtap="detailDeposit">存入</view>
+    </view>
+  </view>
+
+  <!-- ============ 存入 ============ -->
+  <view class="mask" wx:if="{{depOpen}}" bindtap="closeDeposit"></view>
+  <view class="sheet" wx:if="{{depOpen}}" catchtap="noop">
+    <view class="sheet-title">存进「{{depName}}」</view>
+    <view class="sh-row">
+      <text class="sh-k">金额</text>
+      <!-- 1.1.2 真机反馈（用户 10-28）：这里原来是 focus="{{depOpen}}"，弹层一出现就抢焦点，
+           键盘从底部顶上来正好盖住「存进去」按钮，用户点到的其实是键盘 —— 观感就是
+           「按了没反应」。改成点了才聚焦，先让整张弹层完整露出来。 -->
+      <input class="sh-in" type="digit" placeholder="0" placeholder-class="ph" cursor-spacing="32"
+             value="{{depAmount}}" bindinput="onDepAmount" />
+    </view>
+    <view class="sh-quick">
+      <text class="sh-quick-b" data-v="100" bindtap="quickDep">100</text>
+      <text class="sh-quick-b" data-v="500" bindtap="quickDep">500</text>
+      <text class="sh-quick-b" data-v="1000" bindtap="quickDep">1000</text>
+    </view>
+    <view class="sh-note muted">{{depHint ? depHint + '；' : ''}}只贴标签，钱不动，账户余额不变</view>
+    <view class="sh-btns">
+      <view class="btn-ghost sh-btn" bindtap="closeDeposit">取消</view>
+      <view class="btn-main sh-btn" bindtap="confirmDeposit">存进去</view>
+    </view>
+  </view>
+
+  <!-- ============ 达成庆祝（站内，不申请订阅消息） ============ -->
+  <view class="mask" wx:if="{{celebrateOpen}}" bindtap="closeCelebrate"></view>
+  <view class="cel" wx:if="{{celebrateOpen}}" catchtap="closeCelebrate">
+    <view class="cel-ring">✓</view>
+    <view class="cel-t">「{{celebrateName}}」达成！</view>
+    <view class="cel-s">经验 +{{celebrateGold}} · 「还差」待办已自动打勾</view>
+    <view class="cel-btn">好</view>
+  </view>
+</view>

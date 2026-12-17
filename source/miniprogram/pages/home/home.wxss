@@ -1,0 +1,335 @@
+/* 系统流主页：晨空 + 中央恒星（修士修行）+ 绕日星辰入口
+ * 亮色蓝白版：无光效堆砌，恒星的暖金是唯一暖色焦点 */
+.screen { position: relative; width: 750rpx; }
+
+/* ---------- 晨空背景：顶部晨光 + 低存在感科技网格（图纸感） ---------- */
+.sky {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 46% at 50% -6%, #D8E9FC 0%, rgba(216, 233, 252, 0) 62%),
+    repeating-linear-gradient(0deg, rgba(59, 124, 246, 0.035) 0, rgba(59, 124, 246, 0.035) 1rpx, transparent 1rpx, transparent 64rpx),
+    repeating-linear-gradient(90deg, rgba(59, 124, 246, 0.035) 0, rgba(59, 124, 246, 0.035) 1rpx, transparent 1rpx, transparent 64rpx);
+}
+.star { position: absolute; border-radius: 50%; background: var(--accent); }
+.star.tw { animation: twinkle 3.4s ease-in-out infinite; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.08; }
+  50%      { opacity: 0.45; }
+}
+.content { position: relative; z-index: 1; }
+
+/* ---------- 顶栏 ---------- */
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 28rpx 32rpx 0;
+}
+.host-row { display: flex; align-items: center; }
+.host { font-size: 32rpx; font-weight: 600; color: var(--text); margin-right: 16rpx; }
+.lv-chip {
+  font-size: 22rpx; color: var(--bg); background: var(--accent);
+  border-radius: 14rpx; padding: 3rpx 14rpx; font-weight: 600;
+}
+.gold-chip {
+  font-size: 24rpx; color: var(--gold); background: var(--panel-2);
+  border: 1rpx solid var(--line); border-radius: 14rpx; padding: 6rpx 18rpx;
+}
+/* 设置齿轮（2026-10-25 版本A）：与金币并列在右侧，尺寸对齐胶囊高度 */
+.header-right { display: flex; align-items: center; }
+.gear {
+  margin-left: 16rpx; width: 56rpx; height: 56rpx; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30rpx; color: var(--muted);
+  background: var(--panel-2); border: 1rpx solid var(--line);
+}
+.gear-hover { opacity: 0.7; }
+.exp-bar {
+  position: relative; margin: 20rpx 32rpx 0; height: 16rpx;
+  background: var(--panel-2); border-radius: 8rpx; overflow: hidden;
+}
+.exp-inner {
+  height: 100%; border-radius: 8rpx;
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+}
+.exp-text {
+  position: absolute; left: 0; right: 0; top: 0;
+  text-align: center; font-size: 18rpx; line-height: 16rpx; color: var(--muted);
+  padding-top: 22rpx;
+}
+
+.notice {
+  margin: 44rpx 32rpx 0; padding: 20rpx 24rpx;
+  border-left: 4rpx solid var(--accent);
+}
+.notice-title { font-size: 20rpx; margin-bottom: 6rpx; letter-spacing: 2rpx; }
+.notice-text { font-size: 26rpx; color: var(--text); }
+/* 可点的三个数：虚线只作"这里能点"的弱提示，不能做成按钮，否则公告条变成工具栏 */
+.notice-seg { border-bottom: 1rpx dashed var(--line); }
+.notice-sep { color: var(--text2, var(--muted)); }
+
+/* ---------- 今日习惯卡片（2026-10-25 版本A · 横向芯片条） ---------- */
+/* 高度恒定是关键：竖排列表会随习惯数量变高，把下方环形顶下去（用户 10-25 反馈）。
+   这里只留「标题行 + 一行芯片」，习惯再多也只横向滑动。 */
+/* 习惯芯片条（2026-10-25 用户：满了要能滑动，不能挤成一团）
+   scroll-view 必须显式给宽度，否则会被内容撑开、变成整页横向溢出而不是"条内滑动"。
+   父级再兜一层 overflow:hidden，保证卡片不会被撑破。 */
+.habit-card { margin: 20rpx 32rpx 0; padding: 20rpx 0 20rpx 24rpx; overflow: hidden; }
+.habit-head { display: flex; align-items: center; padding-right: 24rpx; }
+.habit-title { font-size: 26rpx; color: var(--text); font-weight: 500; }
+.habit-count { font-size: 22rpx; margin-left: 12rpx; }
+.habit-all { font-size: 22rpx; margin-left: auto; }
+
+.habit-strip {
+  width: 100%; white-space: nowrap;
+  margin-top: 12rpx;
+}
+.habit-chip {
+  display: inline-flex; align-items: center; vertical-align: middle;
+  height: 58rpx; padding: 0 24rpx; margin-right: 12rpx;
+  border-radius: 29rpx; background: var(--panel-2);
+  border: 1rpx solid var(--line);
+  font-size: 24rpx; color: var(--text2);
+}
+.habit-chip.on { background: var(--green-bg); border-color: var(--green-line); color: var(--green); }
+.habit-chip-streak { font-size: 20rpx; color: var(--muted); margin-left: 8rpx; }
+.habit-chip.on .habit-chip-streak { color: var(--green); }
+
+/* 空态：给引导，别让新用户不知道有这个功能 */
+.habit-empty { padding-right: 24rpx; }
+.habit-empty-tip { font-size: 22rpx; }
+/* 2026-10-30 大字体适配：这句是提示语，不是标签。原来 nowrap 在放大字体下
+ * 会顶出屏幕右侧且没有省略号，用户看到半句话。提示语换行不影响布局。 */
+.habit-suggest { margin-top: 12rpx; }
+.habit-chip.add { color: var(--accent); background: transparent; border-color: var(--line-hi); }
+
+/* ---------- 舞台：恒星 + 轨道 + 星辰 ---------- */
+.stage { position: relative; width: 750rpx; height: 860rpx; }
+
+/* 轨道线：细虚线，极缓旋转 */
+.ring {
+  position: absolute; left: 145rpx; top: 200rpx;
+  width: 460rpx; height: 460rpx;
+  border: 1rpx dashed var(--line-hi); border-radius: 50%;
+  opacity: 0.4;
+  animation: ring-spin 240s linear infinite;
+}
+@keyframes ring-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* 星辰层：绕恒星公转（一圈 6 分钟，慢到几乎只是"活着"） */
+.orbit {
+  position: absolute; left: 0; top: 0;
+  width: 750rpx; height: 860rpx;
+  transform-origin: 50% 50%;
+  animation: orbit-spin 360s linear infinite;
+}
+@keyframes orbit-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* 星辰入口：自转反向抵消公转，文字保持端正 */
+.entry {
+  position: absolute; width: 110rpx; height: 130rpx; text-align: center;
+  transform-origin: 55rpx 44rpx;
+  animation: orbit-counter 360s linear infinite;
+}
+@keyframes orbit-counter {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
+}
+/* 星辰入口：白球容器已去壳，仅保留点击热区；图标本体见 .orb-ic */
+.star-orb {
+  width: 88rpx; height: 88rpx; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ---------- 模块图标：修仙 × 古风定制矢量（SVG data-URI，零图片资源） ----------
+ * 国风传统色（石青/古金/竹青/朱砂）+ 修仙母题：符箓·铜钱·上香·晨钟·算盘·私印 */
+.orb-ic {
+  width: 58rpx; height: 58rpx;
+  background: center / contain no-repeat;
+}
+.orb-ic.tasks {
+  /* 卷轴：展卷 + 朱印 + 卷轴轴头（宗门任务卷轴） */
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Crect%20x%3D'6.5'%20y%3D'6'%20width%3D'11'%20height%3D'12'%20fill%3D'%23E3B95C'%20fill-opacity%3D'.22'%20stroke%3D'%23B8862B'%20stroke-width%3D'1.7'%2F%3E%3Crect%20x%3D'4.4'%20y%3D'5'%20width%3D'2.1'%20height%3D'14'%20rx%3D'1'%20fill%3D'%238A5A2B'%20fill-opacity%3D'.25'%20stroke%3D'%238A5A2B'%20stroke-width%3D'1.6'%2F%3E%3Crect%20x%3D'17.5'%20y%3D'5'%20width%3D'2.1'%20height%3D'14'%20rx%3D'1'%20fill%3D'%238A5A2B'%20fill-opacity%3D'.25'%20stroke%3D'%238A5A2B'%20stroke-width%3D'1.6'%2F%3E%3Cpath%20d%3D'M9.3%2010h5.4M9.3%2012.6h5.4'%20stroke%3D'%23B8862B'%20stroke-width%3D'1.5'%2F%3E%3Crect%20x%3D'9.3'%20y%3D'14.8'%20width%3D'2.4'%20height%3D'2.2'%20fill%3D'%23C2543A'%20fill-opacity%3D'.6'%20stroke%3D'none'%2F%3E%3C%2Fsvg%3E");
+}
+.orb-ic.ledger {
+  /* 铜钱：外圆内方（古金）+ 灵光 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9962E' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12.5' r='8' fill='%23F5B94A' fill-opacity='.22'/%3E%3Crect x='9' y='9.5' width='6' height='6' rx='.9'/%3E%3Cpath d='M20.5 2.5v2.6M19.2 3.8h2.6' stroke='%23F5B94A'/%3E%3C/svg%3E");
+}
+.orb-ic.sign {
+  /* 古金鼎炉：鼎式炉双耳三足 + 金烟两缕（签到 = 祭炼打卡） */
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%205.4c-1.2-1%20.8-2%200-3.2'%20stroke%3D'%23D89428'%20stroke-width%3D'1.4'%2F%3E%3Cpath%20d%3D'M9.8%2013.6V7.4M12%2013.2V6.8M14.2%2013.6V7.4'%20stroke%3D'%23C2543A'%20stroke-width%3D'1.6'%2F%3E%3Ccircle%20cx%3D'9.8'%20cy%3D'7.2'%20r%3D'.75'%20fill%3D'%23C2543A'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'6.6'%20r%3D'.75'%20fill%3D'%23C2543A'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'14.2'%20cy%3D'7.2'%20r%3D'.75'%20fill%3D'%23C2543A'%20stroke%3D'none'%2F%3E%3Cpath%20d%3D'M6.2%2014.5h11.6'%20stroke%3D'%23B8862B'%20stroke-width%3D'1.9'%2F%3E%3Cpath%20d%3D'M7%2014.5c0%203%202.2%204.5%205%204.5s5-1.5%205-4.5'%20fill%3D'%23B8862B'%20fill-opacity%3D'.16'%20stroke%3D'%23B8862B'%20stroke-width%3D'1.9'%2F%3E%3Cpath%20d%3D'M6.4%2014.5c-1.7-.3-2.2-2-.9-2.9M17.6%2014.5c1.7-.3%202.2-2%20.9-2.9'%20stroke%3D'%23B8862B'%20stroke-width%3D'1.7'%2F%3E%3Cpath%20d%3D'M9.6%2019.2l-.8%202M14.4%2019.2l.8%202'%20stroke%3D'%23B8862B'%20stroke-width%3D'1.7'%2F%3E%3C%2Fsvg%3E");
+}
+.orb-ic.report {
+  /* 晨钟·云纹（用户定稿 C3）：金钟 + 云纹带 + 双弧声波 + 朱穗 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.7 3.3a1.5 1.5 0 0 1 2.6 0' stroke='%23C9962E' stroke-width='1.9'/%3E%3Cpath d='M12 3.2c-3.3 0-5.7 2.4-5.7 5.6v4.7l-1.5 2h14.4l-1.5-2V8.8c0-3.2-2.4-5.6-5.7-5.6Z' fill='%23F5B94A' fill-opacity='.2' stroke='%23C9962E' stroke-width='1.9'/%3E%3Cpath d='M8.4 10.9c.9-1 2-.9 2.7.1M12.9 10.9c.9-1 2-.9 2.7.1' stroke='%23B8862B' stroke-width='1.4'/%3E%3Cpath d='M7.6 13.6h8.8' stroke='%23B8862B' stroke-width='1.4'/%3E%3Ccircle cx='12' cy='17.4' r='1' fill='%23C9962E' stroke='none'/%3E%3Cpath d='M2.6 9.4a4.8 4.8 0 0 1 0 5.4M21.4 9.4a4.8 4.8 0 0 1 0 5.4' stroke='%23D89428' stroke-width='1.6'/%3E%3Cpath d='M12 18.8v2.9M10.8 19.1l-.7 2.3M13.2 19.1l.7 2.3' stroke='%23C2543A' stroke-width='1.7'/%3E%3C/svg%3E");
+}
+.orb-ic.stats {
+  /* 朱框金珠：朱砂框算盘 + 金色算珠（珠算演算） */
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Crect%20x%3D'3.5'%20y%3D'5.5'%20width%3D'17'%20height%3D'13.5'%20rx%3D'1.5'%20fill%3D'%23C2543A'%20fill-opacity%3D'.08'%20stroke%3D'%23C2543A'%20stroke-width%3D'1.8'%2F%3E%3Cpath%20d%3D'M3.5%2010.6h17'%20stroke%3D'%23C2543A'%20stroke-width%3D'1.5'%2F%3E%3Cpath%20d%3D'M8.2%205.5v13.5M12%205.5v13.5M15.8%205.5v13.5'%20stroke%3D'%23C2543A'%20stroke-width%3D'1.2'%2F%3E%3Ccircle%20cx%3D'8.2'%20cy%3D'8'%20r%3D'1.15'%20fill%3D'%23D89428'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'8'%20r%3D'1.15'%20fill%3D'%23B8862B'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'15.8'%20cy%3D'8'%20r%3D'1.15'%20fill%3D'%23D89428'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'8.2'%20cy%3D'13.4'%20r%3D'1.15'%20fill%3D'%23B8862B'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'13.4'%20r%3D'1.15'%20fill%3D'%23D89428'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'15.8'%20cy%3D'13.4'%20r%3D'1.15'%20fill%3D'%23B8862B'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'8.2'%20cy%3D'16.4'%20r%3D'1.15'%20fill%3D'%23D89428'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'16.4'%20r%3D'1.15'%20fill%3D'%23B8862B'%20stroke%3D'none'%2F%3E%3Ccircle%20cx%3D'15.8'%20cy%3D'16.4'%20r%3D'1.15'%20fill%3D'%23D89428'%20stroke%3D'none'%2F%3E%3C%2Fsvg%3E");
+}
+.orb-ic.me {
+  /* 传国玉玺：盘龙钮 + 方正玺身 + 四字铭格（青玉蓝 + 金纹） */
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M8.8%206c-.4-2%201-3.6%203.2-3.6%202%200%203.4%201.3%203.4%203.1%200%201.3-.8%202.3-2.1%202.7'%20stroke%3D'%233B7CF6'%20stroke-width%3D'1.9'%2F%3E%3Ccircle%20cx%3D'9.3'%20cy%3D'3.9'%20r%3D'1.05'%20fill%3D'%233B7CF6'%20stroke%3D'none'%2F%3E%3Cpath%20d%3D'M6.6%206.4h10.8l-.9%202.6H7.5Z'%20fill%3D'%235E8BFF'%20fill-opacity%3D'.2'%20stroke%3D'%233B7CF6'%20stroke-width%3D'1.7'%2F%3E%3Crect%20x%3D'5'%20y%3D'9'%20width%3D'14'%20height%3D'10'%20rx%3D'.9'%20fill%3D'%235E8BFF'%20fill-opacity%3D'.3'%20stroke%3D'%233B7CF6'%20stroke-width%3D'1.9'%2F%3E%3Crect%20x%3D'7.6'%20y%3D'11.2'%20width%3D'3.7'%20height%3D'2.7'%20stroke%3D'%23B8862B'%20stroke-width%3D'1.2'%2F%3E%3Crect%20x%3D'12.7'%20y%3D'11.2'%20width%3D'3.7'%20height%3D'2.7'%20stroke%3D'%23B8862B'%20stroke-width%3D'1.2'%2F%3E%3Crect%20x%3D'7.6'%20y%3D'14.9'%20width%3D'3.7'%20height%3D'2.7'%20stroke%3D'%23B8862B'%20stroke-width%3D'1.2'%2F%3E%3Crect%20x%3D'12.7'%20y%3D'14.9'%20width%3D'3.7'%20height%3D'2.7'%20fill%3D'%23B8862B'%20stroke%3D'none'%2F%3E%3Cpath%20d%3D'M4.4%2021.2h15.2'%20stroke%3D'%233B7CF6'%20stroke-width%3D'1.8'%2F%3E%3Cpath%20d%3D'M21.6%208.2c-.9.8-.9%201.8-.1%202.8'%20stroke%3D'%23B8862B'%20stroke-width%3D'1.4'%2F%3E%3C%2Fsvg%3E");
+}
+.entry-label { font-size: 22rpx; color: var(--muted); margin-top: 8rpx; }
+
+/* ---------- 中央：修炼形象（形象坊可选的透明底 PNG，FR-F1）——打坐悬浮呼吸 + 灵气粒子环绕，
+ * 淡金蒲团光垫保留「恒星」的暖色焦点地位；无光效堆砌（粒子为 4rpx 实点） */
+/* 点击热区收窄：sun-wrap 整体不拦截点击（背板 300rpx 外溢会盖住左下角路过的星辰入口，
+ * 曾致点击星辰误进形象坊），仅人物本体图片可点——与星辰入口几何上零重叠 */
+.sun-wrap {
+  position: absolute; left: 245rpx; top: 300rpx;
+  width: 260rpx; display: flex; flex-direction: column; align-items: center;
+  z-index: 2;
+  pointer-events: none; /* 背板/光垫/粒子/文案均不参与命中，点击落到下层星辰 */
+}
+/* 中央：修炼形象（形象坊可选的透明底 PNG）——CSS 修炼动效：
+ * 气息呼吸（极轻缩放，无位移）+ 淡金蒲团光垫 + 灵气粒子缓升；无光效堆砌 */
+.figure-stage {
+  position: relative;
+  width: 260rpx; height: 280rpx;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+/* 月洞门背板：园林圆拱，淡蓝内芯 + 白内衬圈 + 细虚线内环（背板候选 B） */
+.figure-gate {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 300rpx; height: 300rpx; border-radius: 50%;
+  background: linear-gradient(180deg, #EAF3FD 0%, #F7FAFF 70%, #EFF5FC 100%);
+  border: 4rpx solid rgba(59, 124, 246, 0.30);
+  box-shadow: inset 0 0 0 10rpx rgba(255, 255, 255, 0.7);
+  z-index: 0;
+}
+.figure-gate::after {
+  content: ""; position: absolute; left: 16rpx; top: 16rpx; right: 16rpx; bottom: 16rpx;
+  border-radius: 50%;
+  border: 1rpx dashed rgba(59, 124, 246, 0.18);
+}
+/* 蒲团光垫：淡金圆盘，随吐纳明暗 */
+.figure-halo {
+  position: absolute; left: 50%; bottom: 2rpx; transform: translateX(-50%);
+  width: 230rpx; height: 84rpx; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(245, 185, 74, 0.22) 0%, rgba(245, 185, 74, 0.06) 62%, rgba(245, 185, 74, 0) 100%);
+  animation: halo-pulse 4.2s ease-in-out infinite;
+}
+@keyframes halo-pulse {
+  0%, 100% { opacity: 0.75; }
+  50%      { opacity: 1; }
+}
+/* 形象本体：气息呼吸（缩放 ±1.2%，无位移，像打坐起伏）；唯一可点热区（冒泡触发 sun-wrap 的 goFigure） */
+.figure-img {
+  position: relative; z-index: 2;
+  width: 240rpx; height: 260rpx; margin-bottom: 12rpx;
+  animation: figure-breathe 4.2s ease-in-out infinite;
+  pointer-events: auto;
+}
+@keyframes figure-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.024); }
+}
+/* W-16：自定义分身（文生图模型 方图）圆形遮罩——只作用 custom，四款透明 PNG 不裁 */
+.figure-img.is-round {
+  width: 240rpx; height: 240rpx;
+  /* 10-16 复核：flex-end 布局里负 margin-top 是无效操作（条目仍被底边距钉死）——
+     上轮 -18rpx 修了个寂寞。改为加底边距上提 18rpx，让 240 图的几何中心
+     （原 148rpx）对齐月洞门圆环中心（130rpx），用户真机复验 */
+  margin-bottom: 30rpx;
+  border-radius: 50%;
+  background: #F7F3EA;
+  border: 6rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8rpx 20rpx rgba(30, 70, 140, 0.16);
+}
+/* 小猫专属：原地摇身追尾（头带身子左右摇转，模拟原地追尾，不整圈打转） */
+.figure-img.is-spin {
+  animation: figure-chase 1.8s ease-in-out infinite alternate;
+  transform-origin: 50% 58%;
+}
+@keyframes figure-chase {
+  from { transform: rotate(-9deg); }
+  to   { transform: rotate(9deg); }
+}
+/* 地面投影：与呼吸同步缩放 */
+.figure-shadow {
+  position: absolute; left: 50%; bottom: -6rpx; transform: translateX(-50%);
+  width: 110rpx; height: 16rpx; border-radius: 50%;
+  background: rgba(30, 70, 140, 0.16);
+  animation: shadow-sync 4.2s ease-in-out infinite;
+}
+@keyframes shadow-sync {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  50%      { transform: translateX(-50%) scale(0.82); opacity: 0.6; }
+}
+/* 灵气粒子：金/青双色，围绕形象缓升（修仙感点睛，极克制） */
+.qi {
+  position: absolute; width: 8rpx; height: 8rpx; border-radius: 50%;
+  animation: qi-rise 5.2s ease-in-out infinite;
+}
+.qi.q1 { left: 30rpx; bottom: 60rpx; background: rgba(216, 148, 40, 0.55); animation-delay: 0s; }
+.qi.q2 { right: 26rpx; bottom: 48rpx; background: rgba(46, 155, 214, 0.5); animation-delay: 1.3s; }
+.qi.q3 { right: 62rpx; bottom: 82rpx; background: rgba(216, 148, 40, 0.45); animation-delay: 2.6s; }
+.qi.q4 { left: 58rpx; bottom: 40rpx; background: rgba(46, 155, 214, 0.45); animation-delay: 3.9s; }
+@keyframes qi-rise {
+  0%   { transform: translateY(0) scale(0.7); opacity: 0; }
+  18%  { opacity: 1; }
+  82%  { opacity: 0.9; }
+  100% { transform: translateY(-76rpx) scale(1.15); opacity: 0; }
+}
+.sun-cap { font-size: 20rpx; margin-top: 14rpx; letter-spacing: 4rpx; }
+
+/* ---------- 底部指令栏 ---------- */
+/* 指令栏（2026-10-25 用户）：选择器与输入框连成一条——整条一个描边一个圆角，
+   内部只用一根细分隔线。选择器再收窄，实际只需放下两个字和一个箭头。 */
+.cmd-bar {
+  position: relative;
+  display: flex; align-items: center;
+  margin: 0 32rpx 44rpx;
+  background: var(--panel-2);
+  border: 1rpx solid var(--line);
+  border-radius: 22rpx;
+}
+.cmd-type {
+  flex-shrink: 0; width: 140rpx;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20rpx 0; font-size: 25rpx; color: var(--muted);
+}
+.cmd-type.on { color: var(--accent); }
+.cmd-caret { font-size: 18rpx; margin-left: 6rpx; transform: translateY(-1rpx); }
+.cmd-divider { flex-shrink: 0; width: 1rpx; height: 34rpx; background: var(--line); }
+.cmd-input {
+  flex: 1; min-width: 0; background: transparent; border: none;
+  padding: 20rpx 18rpx; font-size: 26rpx; color: var(--text);
+}
+.cmd-send {
+  flex-shrink: 0; width: 76rpx; align-self: stretch;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28rpx; font-weight: 500; color: #FFFFFF;
+  background: var(--accent-deep);
+  border-radius: 0 21rpx 21rpx 0;
+}
+
+/* 点空白收起选项（盖住整屏，但在菜单下面一层） */
+.cmd-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; }
+/* 向上浮出的选项：不占布局、不遮输入框 */
+.cmd-menu {
+  position: absolute; left: 0; bottom: 100%; margin-bottom: 12rpx;
+  width: 230rpx; z-index: 20;
+  background: var(--panel); border: 1rpx solid var(--line);
+  border-radius: 16rpx; overflow: hidden;
+  box-shadow: 0 8rpx 24rpx rgba(30, 70, 140, 0.14);
+}
+.cmd-opt { padding: 20rpx 24rpx; font-size: 26rpx; color: var(--text2); }
+.cmd-opt.sel { color: var(--accent); background: var(--cyan-bg); }
+
+
+/* P1 小合：输入框下方人格回复气泡（一行、弱化、不抢视觉） */
+.cmd-reply {
+  margin-top: 12rpx;
+  padding-left: 24rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: var(--muted, #8a8a99);
+}

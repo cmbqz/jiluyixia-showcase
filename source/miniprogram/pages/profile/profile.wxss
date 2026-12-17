@@ -1,0 +1,244 @@
+/* 我的 · 宿主档案 —— 系统面板风（S4.3）+ 改版1 档案行/成就图鉴 */
+.page-pad { padding: 24rpx 24rpx 60rpx; }
+
+.card-head { padding: 36rpx 32rpx; }
+.head-row { display: flex; align-items: center; gap: 16rpx; }
+
+/* 头像（chooseAvatar 授权 + 长按换立绘/上传并存）。
+ * 结构免疫微信 button 默认盒模型：视觉层 ava-wrap 固定 150rpx，
+ * 透明按钮 ava-cover 绝对定位盖在上面（脱标，宽度异常也不影响布局）。
+ * 背景：实测 button 即使写了 width:150rpx，实际盒宽仍 ~360rpx（默认样式环境压不住）。 */
+.ava-wrap { position: relative; width: 150rpx; height: 150rpx; flex-shrink: 0; }
+.ava-img {
+  width: 150rpx; height: 150rpx; border-radius: 50%; display: block;
+  border: 3rpx solid var(--cyan-line);
+  background: var(--cyan-bg);
+  box-sizing: border-box;
+}
+.ava-cover {
+  position: absolute; left: 0; top: 0;
+  width: 100%; height: 100%;
+  padding: 0; margin: 0; border: none;
+  background: transparent; opacity: 0;
+}
+.ava-cover::after { border: none; }   /* 去微信 button 默认描边 */
+
+.head-main { flex: 1; min-width: 0; }
+.head-l1 { display: flex; align-items: center; gap: 12rpx; }
+.head-name { font-size: 38rpx; font-weight: 600; color: var(--text); }
+.lvl-chip {
+  font-size: 22rpx; font-weight: 600;
+  color: var(--cyan); background: var(--cyan-bg);
+  border: 1rpx solid var(--cyan-line);
+  border-radius: 999rpx; padding: 4rpx 18rpx;
+}
+.uid-chip {
+  display: inline-flex; align-items: center; gap: 10rpx;
+  margin-top: 10rpx; align-self: flex-start;
+  font-size: 22rpx; color: var(--text2); letter-spacing: 1rpx;
+  background: var(--bg); border: 1rpx solid var(--line);
+  border-radius: 8rpx; padding: 5rpx 14rpx;
+}
+.uid-copy { font-size: 20rpx; color: var(--muted); }
+.head-realm {
+  display: inline-block; margin-top: 10rpx;
+  font-size: 24rpx; color: var(--cyan);
+}
+.exp-bar {
+  margin-top: 18rpx; height: 14rpx; border-radius: 999rpx;
+  background: var(--bg); border: 1rpx solid var(--line-hi); overflow: hidden;
+}
+.exp-fill { height: 100%; border-radius: 999rpx;
+  background: linear-gradient(90deg, var(--cyan), var(--line-hi)); }
+.exp-txt { font-size: 20rpx; margin-top: 8rpx; }
+
+/* 境界进度开场（修行面板混搭稿） */
+.realm-row { display: flex; align-items: baseline; gap: 12rpx; }
+.realm-name { font-size: 32rpx; font-weight: 600; color: var(--text); }
+.realm-lv { font-size: 22rpx; }
+.exp-line { display: flex; justify-content: space-between; margin-top: 8rpx; font-size: 21rpx; }
+
+/* 四格仪表盘（本月概览） */
+.panel4 { display: flex; gap: 14rpx; margin-top: 22rpx; }
+.p4 {
+  flex: 1; text-align: center;
+  background: var(--bg); border: 1rpx solid var(--line);
+  border-radius: 14rpx; padding: 16rpx 4rpx 12rpx;
+}
+.p4v { font-size: 28rpx; font-weight: 600; }
+.p4k { font-size: 19rpx; margin-top: 4rpx; }
+.p4-on { background: var(--panel-2, rgba(120,140,180,0.10)); }
+.cm-link { border-bottom: 1rpx dashed var(--line); }
+.p4red { color: var(--red); }
+.p4green { color: var(--green); }
+.p4cyan { color: var(--cyan); }
+.p4gold { color: var(--gold); }
+
+/* 三笔数融入一行 */
+.cnt-merge {
+  margin-top: 22rpx; padding-top: 16rpx;
+  border-top: 1rpx dashed var(--line);
+  text-align: center; font-size: 21rpx;
+}
+
+/* 成就图鉴（6 勋章；点亮档随备份迁移） */
+/* 成就图鉴（1.2.0 重构）：5 维度分组 + 12 成就 × 3 档。
+   旧版只有"亮 / 不亮"两态，视觉上全靠一个青色圆点区分；现在是三档金属色
+   （铜 #B07B3C / 银 #8593AC / 金 #D89428），一眼能看出这个人练到哪一层。 */
+.medal-sec {
+  margin: 26rpx 0 12rpx; font-size: 24rpx; font-weight: 600; color: var(--text);
+  letter-spacing: 1rpx; display: flex; justify-content: space-between; align-items: baseline;
+}
+.medal-cnt { font-size: 20rpx; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+
+.medal-dim { margin-bottom: 18rpx; }
+.medal-dim-h {
+  font-size: 20rpx; color: var(--muted); margin-bottom: 10rpx;
+  padding-left: 2rpx; letter-spacing: 2rpx;
+}
+.medal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14rpx; }
+.medal {
+  border: 1rpx solid var(--line); border-radius: 14rpx;
+  padding: 16rpx 6rpx 12rpx; text-align: center; background: var(--panel);
+}
+.medal-ic {
+  position: relative;
+  width: 62rpx; height: 62rpx; border-radius: 50%; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26rpx; font-weight: 600; color: #fff;
+  background: var(--line);
+}
+/* 三档金属色：铜 → 银 → 金。用渐变让圆点有金属感，不是一块死色 */
+.medal.on .medal-ic.t1 { background: linear-gradient(160deg, #C9924E 0%, #9A6A2C 100%); }
+.medal.on .medal-ic.t2 { background: linear-gradient(160deg, #A8B4C6 0%, #78889F 100%); }
+.medal.on .medal-ic.t3 { background: linear-gradient(160deg, #E8B04A 0%, #C8891A 100%); }
+.medal.lock .medal-ic { color: var(--muted); }
+/* 档位小标：贴在徽章右下角，铜/银/金一个字 */
+.medal-tier {
+  position: absolute; right: -6rpx; bottom: -4rpx;
+  font-size: 15rpx; line-height: 1; color: #fff; font-weight: 600;
+  background: rgba(23, 37, 63, 0.55); border-radius: 999rpx; padding: 4rpx 6rpx;
+}
+.medal.maxed { border-color: var(--line-hi); }
+.medal-name { font-size: 21rpx; font-weight: 600; margin-top: 8rpx; color: var(--text); }
+.medal.lock .medal-name { color: var(--muted); }
+.medal-cond { font-size: 17rpx; color: var(--muted); margin-top: 4rpx; line-height: 1.4; }
+.medal-date { font-size: 17rpx; color: var(--green); margin-top: 3rpx; }
+.medal-prog { font-size: 17rpx; color: var(--text2); margin-top: 3rpx; }
+/* 进度条：三档各用自己的颜色，未点亮时是浅灰空条 */
+.medal-bar {
+  height: 6rpx; border-radius: 3rpx; background: var(--panel-2);
+  margin: 8rpx 10rpx 0; overflow: hidden;
+}
+.medal-bar-in { height: 100%; border-radius: 3rpx; background: var(--line-hi); }
+.medal-bar-in.t1 { background: #B07B3C; }
+.medal-bar-in.t2 { background: #8593AC; }
+.medal-bar-in.t3 { background: #D89428; }
+
+/* 数据管理行尾动作字 */
+.act-go { font-size: 26rpx; color: var(--cyan); }
+
+.attr-grid { display: flex; flex-wrap: wrap; margin-top: 8rpx; }
+.attr { width: 50%; padding: 16rpx 0; }
+.attr-val { font-size: 32rpx; color: var(--text2); font-weight: 500; }
+.attr-key { font-size: 22rpx; margin-top: 6rpx; }
+
+.section { margin-top: 24rpx; }
+.tip { font-size: 20rpx; margin-top: 14rpx; }
+
+.field-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16rpx; }
+.host-input {
+  width: 240rpx; background: var(--bg); border: 1rpx solid var(--line-hi);
+  border-radius: 12rpx; padding: 10rpx 20rpx; color: var(--text2);
+  font-size: 26rpx; text-align: right;
+}
+.muted { color: var(--muted); }
+
+/* S3-AI：AI 解析开关（文字态，克制不抢视觉） */
+.ai-switch { font-size: 26rpx; line-height: 1.2; color: var(--cyan); }
+
+/* ---------- A6 资产总览（改版2） ---------- */
+.asset-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18rpx 6rpx; border-bottom: 1rpx dashed var(--line);
+}
+.asset-name { font-size: 26rpx; color: var(--text); font-weight: 500; }
+.asset-bal { font-size: 28rpx; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.asset-total {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18rpx 6rpx 4rpx;
+}
+.asset-total-v { color: var(--accent); }
+.asset-add {
+  margin-top: 14rpx; text-align: center; font-size: 24rpx; color: var(--cyan);
+  background: var(--cyan-bg); border: 1rpx dashed var(--cyan-line);
+  border-radius: 12rpx; padding: 14rpx 0;
+}
+
+/* ---------- 欠款管理弹层（用户 2026-10-04 确认）---------- */
+.debt-line {
+  display: flex; align-items: center; gap: 12rpx;
+  margin-top: 14rpx; padding: 12rpx 16rpx;
+  background: var(--panel-2); border-radius: 12rpx;
+}
+.debt-label { font-size: 24rpx; color: var(--text2); flex-shrink: 0; }
+.debt-val { flex: 1; font-size: 26rpx; font-weight: 600; color: var(--red); font-variant-numeric: tabular-nums; }
+.debt-go { font-size: 26rpx; }
+.debt-item {
+  padding: 16rpx 0; border-bottom: 1rpx dashed var(--line);
+}
+.debt-r1 { display: flex; gap: 12rpx; align-items: center; }
+.debt-r2 { display: flex; gap: 12rpx; align-items: center; margin-top: 12rpx; }
+.debt-in {
+  background: var(--bg); border: 1rpx solid var(--line-hi); border-radius: 10rpx;
+  padding: 10rpx 18rpx; color: var(--text2); font-size: 26rpx;
+}
+.debt-in-name { flex: 1; }
+.debt-in-amt { width: 180rpx; flex-shrink: 0; }
+.debt-del {
+  flex-shrink: 0; font-size: 22rpx; color: var(--red);
+  border: 1rpx solid var(--red-line); border-radius: 10rpx; padding: 8rpx 16rpx;
+}
+.debt-remind {
+  flex-shrink: 0; font-size: 22rpx; color: var(--muted);
+  border: 1rpx solid var(--line-hi); border-radius: 10rpx; padding: 8rpx 16rpx;
+}
+.debt-remind.on { color: var(--gold); border-color: var(--gold-line); background: var(--gold-bg); }
+.debt-sum { text-align: center; font-size: 22rpx; padding-top: 14rpx; }
+/* 1.1.2-P1：欠款 → 还款待办 的直达说明。做小字，不做按钮：
+   它是「还有一处相关」，不是弹层的主操作（主操作是下面那个「完成」） */
+.debt-tolist { text-align: center; font-size: 22rpx; padding-top: 10rpx; color: var(--accent); }
+
+/* 弹层骨架（与 tasks 页同款；time-pill 已有项不重复） */
+.mask {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  background: var(--scrim); z-index: 20;
+  display: flex; align-items: flex-end;
+}
+.sheet {
+  width: 100%; box-sizing: border-box; padding: 36rpx 32rpx 48rpx;
+  /* 2026-10-30 iPhone 适配：底部按钮区避让 Home Indicator，两行兜底 */
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+  background: var(--panel); border-radius: 28rpx 28rpx 0 0;
+  border-top: 1rpx solid var(--line-hi);
+}
+.sheet-title { font-size: 32rpx; font-weight: 500; color: var(--text); margin-bottom: 8rpx; }
+.sheet-desc { font-size: 22rpx; margin-bottom: 16rpx; }
+.sheet-actions { display: flex; gap: 16rpx; margin-top: 24rpx; }
+.time-pill {
+  padding: 8rpx 22rpx; border-radius: 10rpx; font-size: 24rpx; color: var(--text2);
+  background: var(--bg); border: 1rpx solid var(--line-hi);
+}
+.time-pill.dim { color: var(--muted); }
+.tpl-add { text-align: center; padding: 18rpx 0 0; font-size: 26rpx; color: var(--accent); }
+
+/* ---------- 1.1.1-F5：攒钱行 + 可用灰字 ----------
+   攒钱行与欠款行同布局（padding/圆角/字号一致，两行摞在一起不打架），
+   只把数值颜色换成 accent——欠款是红、攒钱是主色，一眼能分开 */
+.avail-line { padding: 2rpx 6rpx 0; font-size: 21rpx; }
+.saving-line {
+  display: flex; align-items: center; gap: 12rpx;
+  margin-top: 14rpx; padding: 12rpx 16rpx;
+  background: var(--panel-2); border-radius: 12rpx;
+}
+.saving-val { flex: 1; font-size: 26rpx; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }

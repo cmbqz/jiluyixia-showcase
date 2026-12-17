@@ -1,0 +1,55 @@
+<view class="page-pad {{themeClass}}">
+
+  <view class="sec-title">修炼形象</view>
+  <view class="lead muted">选中后即为首页中央的修行形象。形象与主题相互独立，换形象不影响其他设置。</view>
+
+  <!-- 形象网格：2 列，选中高亮 + 使用中标记 -->
+  <view class="fig-grid">
+    <view
+      wx:for="{{figures}}"
+      wx:key="key"
+      class="fig-card {{item.key === selectedKey ? 'on' : ''}}"
+      bindtap="onPick"
+      data-key="{{item.key}}"
+    >
+      <view class="fig-stage">
+        <view class="fig-halo"></view>
+        <image class="fig-img {{item.key === 'custom' ? 'is-round' : ''}}" src="{{item.img}}" mode="aspectFit"/>
+        <view class="qi q1"></view>
+        <view class="qi q2"></view>
+        <view class="qi q3"></view>
+      </view>
+      <view class="fig-name">
+        <text>{{item.name}}</text>
+        <text wx:if="{{item.key === 'custom'}}" class="inuse custom-tag">专属</text>
+        <text wx:if="{{item.key === selectedKey}}" class="inuse">使用中</text>
+      </view>
+      <view class="fig-desc muted">{{item.desc}}</view>
+    </view>
+  </view>
+
+  <!-- 上传照片生成专属 Q 版（云函数 aiFigure：视觉大模型 提特征 + 文生图模型 生图） -->
+  <view class="upload-card {{uploading ? 'busy' : ''}}" bindtap="onUpload">
+    <view class="upload-title">{{uploading ? (cropBusy ? '处理中…' : '炼化中…（看照片 · 提特征 · 画分身，约 10-20 秒）') : (hasCustom ? '重炼分身' : '上传照片，炼化专属 Q 版分身')}}</view>
+    <view class="muted upload-sub">{{uploading ? '炼化炉运转中，请勿离开本页' : '传一张清晰单人照，圈好部位后可选 AI 炼化或直接使用'}}</view>
+    <view class="upload-progress" wx:if="{{uploading}}"><view class="upload-progress-inner"></view></view>
+  </view>
+
+  <!-- W18 圆形裁剪层（拖动定位 + 滑杆缩放）：圈住想要的部位，完成 → AI 炼化 / 直接使用 -->
+  <view class="crop-layer" wx:if="{{cropOpen}}">
+    <image class="crop-img" src="{{cropSrc}}" style="left:{{disp.x}}px;top:{{disp.y}}px;width:{{disp.w}}px;height:{{disp.h}}px" mode="scaleToFill" />
+    <view class="crop-circle" style="left:{{circle.cx - circle.r}}px;top:{{circle.cy - circle.r}}px;width:{{circle.r * 2}}px;height:{{circle.r * 2}}px"
+          catchtouchstart="onCropTouchStart" catchtouchmove="onCropTouchMove" catchtouchend="onCropTouchEnd"></view>
+    <view class="crop-tip">拖动圆圈选部位，下方滑杆调大小</view>
+    <view class="crop-bottom">
+      <slider class="crop-slider" min="{{cropMin}}" max="{{cropMax}}" value="{{circle.r}}" block-size="20"
+              activeColor="#3E7BC0" bindchanging="onCropSlide" bindchange="onCropSlide" />
+      <view class="crop-btns">
+        <view class="crop-btn ghost" bindtap="cancelCrop">取消</view>
+        <view class="crop-btn main" bindtap="finishCrop">{{cropBusy ? '处理中…' : '完成'}}</view>
+      </view>
+    </view>
+    <canvas type="2d" id="cropCanvas" class="crop-canvas"></canvas>
+  </view>
+
+</view>
